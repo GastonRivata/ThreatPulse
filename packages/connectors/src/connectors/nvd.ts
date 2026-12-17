@@ -230,10 +230,13 @@ export function affectedFromConfigurations(configs: NonNullable<NvdItem["cve"]["
           if (entry.versions!.length < 50) entry.versions!.push(version);
         }
         out.set(key, entry);
-        if (out.size >= MAX_AFFECTED) break;
       }
     }
   }
-  return [...out.values()].map((a) => ({ ...a, ranges: a.ranges?.slice(0, 20) }));
+  // Algunos CVE (Log4Shell) listan cientos de productos: priorizamos los que tienen rangos de versión.
+  return [...out.values()]
+    .sort((a, b) => (b.ranges?.length ?? 0) - (a.ranges?.length ?? 0))
+    .slice(0, MAX_AFFECTED)
+    .map((a) => ({ ...a, ranges: a.ranges?.slice(0, 20) }));
 }
 
