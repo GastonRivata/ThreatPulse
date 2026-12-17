@@ -18,7 +18,6 @@ const config: NextConfig = {
   // Monorepo: el trazado de dependencias parte de la raíz para incluir los paquetes del workspace.
   outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   poweredByHeader: false,
-  serverExternalPackages: ["pg", "@prisma/adapter-pg"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
