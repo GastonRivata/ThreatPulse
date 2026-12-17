@@ -1,0 +1,428 @@
+// ThreatPulse: modelo de datos. Ver docs/arquitectura.md.
+// La columna search_vector (tsvector) y los índices GIN/trigram se crean en SQL
+// dentro de las migraciones, porque Prisma no los modela.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ThreatType {
+  vulnerability
+  exploit
+  malware
+  ransomware
+  campaign
+  phishing
+  data_breach
+  ioc_batch
+}
+
+enum Severity {
+  none
+  low
+  medium
+  high
+  critical
+  unknown
+}
+
+enum SourceTier {
+  A
+  B
+  C
+  D
+}
+
+enum ConfidenceLabel {
+  confirmed
+  probable
+  unconfirmed
+}
+
+enum IocType {
+  ipv4
+  ipv6
+  domain
+  url
+  md5
+  sha1
+  sha256
+  email
+}
+
+enum ReferenceKind {
+  advisory
+  patch
+  exploit
+  writeup
+  detection_rule
+  vendor
+  other
+}
+
+enum RemediationKind {
+  upgrade
+  mitigation
+  workaround
+  config
+  verify
+  detection
+}
+
+enum RemediationOrigin {
+  source
+  template
+  ai
+}
+
+enum TimelineKind {
+  first_signal
+  published
+  vendor_advisory
+  patch_released
+  poc_public
+  kev_added
+  epss_jump
+  rejected
+}
+
+enum RunStatus {
+  running
+  success
+  partial
+  failed
+  skipped
+}
+
+enum DedupStatus {
+  pending
+  merged
+  rejected
+}
+
+model Source {
+  id                  String     @id
+  name                String
+  homepage            String
+  termsUrl            String?    @map("terms_url")
+  kind                String
+  tier                SourceTier
+  baseTrust           Int        @map("base_trust")
+  every               String
+  enabled             Boolean    @default(true)
+  cursor              Json?
+  etag                String?
+  lastModified        String?    @map("last_modified")
+  lastSuccessAt       DateTime?  @map("last_success_at")
+  lastErrorAt         DateTime?  @map("last_error_at")
+  lastError           String?    @map("last_error")
+  consecutiveFailures Int        @default(0) @map("consecutive_failures")
+  pausedUntil         DateTime?  @map("paused_until")
+  createdAt           DateTime   @default(now()) @map("created_at")
+  updatedAt           DateTime   @updatedAt @map("updated_at")
+
+  runs    IngestRun[]
+  reports SourceReport[]
+  iocs    Ioc[]
+
+  @@map("source")
+}
+
+model IngestRun {
+  id         String    @id @default(uuid()) @db.Uuid
+  sourceId   String    @map("source_id")
+  startedAt  DateTime  @default(now()) @map("started_at")
+  finishedAt DateTime? @map("finished_at")
+  status     RunStatus @default(running)
+  httpStatus Int?      @map("http_status")
+  fetched    Int       @default(0)
+  created    Int       @default(0)
+  updated    Int       @default(0)
+  rejected   Int       @default(0)
+  error      String?
+  trigger    String    @default("schedule")
+
+  source Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@index([sourceId, startedAt(sort: Desc)])
+  @@map("ingest_run")
+}
+
+model Threat {
+  id               String          @id @default(uuid()) @db.Uuid
+  slug             String          @unique
+  type             ThreatType
+  title            String
+  summaryPlain     String?         @map("summary_plain")
+  summaryTechnical String?         @map("summary_technical")
+  severity         Severity        @default(unknown)
+  cvss31Score      Float?          @map("cvss31_score")
+  cvss31Vector     String?         @map("cvss31_vector")
+  cvss40Score      Float?          @map("cvss40_score")
+  cvss40Vector     String?         @map("cvss40_vector")
+  attackVector     String?         @map("attack_vector")
+  privilegesRequired String?       @map("privileges_required")
+  userInteraction  String?         @map("user_interaction")
+  epssScore        Float?          @map("epss_score")
+  epssPercentile   Float?          @map("epss_percentile")
+  epssDate         DateTime?       @map("epss_date") @db.Date
+  isKev            Boolean         @default(false) @map("is_kev")
+  kevAddedAt       DateTime?       @map("kev_added_at") @db.Date
+  kevDueDate       DateTime?       @map("kev_due_date") @db.Date
+  kevRansomware    Boolean         @default(false) @map("kev_ransomware")
+  kevRequiredAction String?        @map("kev_required_action")
+  hasPublicExploit Boolean         @default(false) @map("has_public_exploit")
+  hasPatch         Boolean         @default(false) @map("has_patch")
+  isRejected       Boolean         @default(false) @map("is_rejected")
+  priorityScore    Int             @default(0) @map("priority_score")
+  priorityBand     String          @default("P4") @map("priority_band")
+  priorityExplain  Json?           @map("priority_explain")
+  confidenceScore  Int             @default(0) @map("confidence_score")
+  confidenceLabel  ConfidenceLabel @default(unconfirmed) @map("confidence_label")
+  confidenceExplain Json?          @map("confidence_explain")
+  firstSeenAt      DateTime        @default(now()) @map("first_seen_at")
+  publishedAt      DateTime?       @map("published_at")
+  modifiedAt       DateTime?       @map("modified_at")
+  sourceCount      Int             @default(0) @map("source_count")
+  mergedIntoId     String?         @map("merged_into_id") @db.Uuid
+  needsRescore     Boolean         @default(true) @map("needs_rescore")
+  /// Mantenido por threat_refresh_search() (ver migración init).
+  searchVector     Unsupported("tsvector")? @map("search_vector")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+
+  identifiers  ThreatIdentifier[]
+  reports      SourceReport[]
+  affected     AffectedProduct[]
+  remediations Remediation[]
+  references   Reference[]
+  iocs         Ioc[]
+  timeline     TimelineEvent[]
+  cwes         ThreatCwe[]
+  techniques   ThreatTechnique[]
+  tags         Tag[]
+
+  @@index([publishedAt(sort: Desc)])
+  @@index([priorityScore(sort: Desc)])
+  @@index([isKev, cvss31Score])
+  @@index([epssScore(sort: Desc)])
+  @@index([type, publishedAt(sort: Desc)])
+  @@index([searchVector], map: "threat_search_vector_idx", type: Gin)
+  @@index([title(ops: raw("gin_trgm_ops"))], map: "threat_title_trgm_idx", type: Gin)
+  @@map("threat")
+}
+
+model ThreatIdentifier {
+  id       String @id @default(uuid()) @db.Uuid
+  threatId String @map("threat_id") @db.Uuid
+  scheme   String
+  value    String
+
+  threat Threat @relation(fields: [threatId], references: [id], onDelete: Cascade)
+
+  @@unique([scheme, value])
+  @@index([threatId])
+  @@index([value(ops: raw("gin_trgm_ops"))], map: "threat_identifier_value_trgm_idx", type: Gin)
+  @@map("threat_identifier")
+}
+
+model SourceReport {
+  id          String    @id @default(uuid()) @db.Uuid
+  threatId    String    @map("threat_id") @db.Uuid
+  sourceId    String    @map("source_id")
+  externalId  String    @map("external_id")
+  publisher   String
+  url         String?
+  title       String
+  excerpt     String?
+  publishedAt DateTime? @map("published_at")
+  modifiedAt  DateTime? @map("modified_at")
+  fetchedAt   DateTime  @default(now()) @map("fetched_at")
+  contentHash String    @map("content_hash")
+  claims      Json
+
+  threat Threat @relation(fields: [threatId], references: [id], onDelete: Cascade)
+  source Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, externalId])
+  @@index([threatId])
+  @@map("source_report")
+}
+
+model AffectedProduct {
+  id            String   @id @default(uuid()) @db.Uuid
+  threatId      String   @map("threat_id") @db.Uuid
+  sourceId      String   @map("source_id")
+  vendor        String?
+  product       String?
+  cpe           String?
+  ecosystem     String?
+  packageName   String?  @map("package_name")
+  purl          String?
+  language      String?
+  platforms     String[] @default([])
+  ranges        Json?
+  fixedVersions String[] @default([]) @map("fixed_versions")
+  key           String
+
+  threat Threat @relation(fields: [threatId], references: [id], onDelete: Cascade)
+
+  @@unique([threatId, sourceId, key])
+  @@index([ecosystem, packageName])
+  @@index([packageName(ops: raw("gin_trgm_ops"))], map: "affected_product_package_trgm_idx", type: Gin)
+  @@index([language])
+  @@index([vendor, product])
+  @@map("affected_product")
+}
+
+model Remediation {
+  id           String            @id @default(uuid()) @db.Uuid
+  threatId     String            @map("threat_id") @db.Uuid
+  sourceId     String?           @map("source_id")
+  kind         RemediationKind
+  text         String
+  fixedVersion String?           @map("fixed_version")
+  origin       RemediationOrigin @default(source)
+  sourceUrl    String?           @map("source_url")
+  key          String
+
+  threat Threat @relation(fields: [threatId], references: [id], onDelete: Cascade)
+
+  @@unique([threatId, key])
+  @@map("remediation")
+}
+
+model Reference {
+  id       String        @id @default(uuid()) @db.Uuid
+  threatId String        @map("threat_id") @db.Uuid
+  url      String
+  kind     ReferenceKind @default(other)
+  sourceId String?       @map("source_id")
+
+  threat Threat @relation(fields: [threatId], references: [id], onDelete: Cascade)
+
+  @@unique([threatId, url])
+  @@map("reference")
+}
+
+model Ioc {
+  id         String    @id @default(uuid()) @db.Uuid
+  threatId   String?   @map("threat_id") @db.Uuid
+  sourceId   String    @map("source_id")
+  type       IocType
+  value      String
+  firstSeen  DateTime? @map("first_seen")
+  lastSeen   DateTime? @map("last_seen")
+  confidence Int?
+
+  threat Threat? @relation(fields: [threatId], references: [id], onDelete: Cascade)
+  source Source  @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, type, value])
+  @@index([threatId])
+  @@index([value(ops: raw("gin_trgm_ops"))], map: "ioc_value_trgm_idx", type: Gin)
+  @@map("ioc")
+}
+
+model TimelineEvent {
+  id             String       @id @default(uuid()) @db.Uuid
+  threatId       String       @map("threat_id") @db.Uuid
+  kind           TimelineKind
+  at             DateTime
+  sourceId       String?      @map("source_id")
+  note           String?
+
+  threat Threat @relation(fields: [threatId], references: [id], onDelete: Cascade)
+
+  @@unique([threatId, kind, sourceId])
+  @@index([threatId, at])
+  @@map("timeline_event")
+}
+
+model Cwe {
+  id            String  @id
+  name          String
+  owaspCategory String? @map("owasp_category")
+
+  threats ThreatCwe[]
+
+  @@map("cwe")
+}
+
+model ThreatCwe {
+  threatId String @map("threat_id") @db.Uuid
+  cweId    String @map("cwe_id")
+
+  threat Threat @relation(fields: [threatId], references: [id], onDelete: Cascade)
+  cwe    Cwe    @relation(fields: [cweId], references: [id])
+
+  @@id([threatId, cweId])
+  @@map("threat_cwe")
+}
+
+model AttackTechnique {
+  id     String @id
+  name   String
+  tactic String
+
+  threats ThreatTechnique[]
+
+  @@map("attack_technique")
+}
+
+model ThreatTechnique {
+  threatId    String @map("threat_id") @db.Uuid
+  techniqueId String @map("technique_id")
+
+  threat    Threat          @relation(fields: [threatId], references: [id], onDelete: Cascade)
+  technique AttackTechnique @relation(fields: [techniqueId], references: [id])
+
+  @@id([threatId, techniqueId])
+  @@map("threat_technique")
+}
+
+model Tag {
+  id       String   @id @default(uuid()) @db.Uuid
+  threatId String   @map("threat_id") @db.Uuid
+  kind     String
+  value    String
+  aliases  String[] @default([])
+
+  threat Threat @relation(fields: [threatId], references: [id], onDelete: Cascade)
+
+  @@unique([threatId, kind, value])
+  @@index([kind, value])
+  @@map("tag")
+}
+
+model DedupCandidate {
+  id         String      @id @default(uuid()) @db.Uuid
+  threatA    String      @map("threat_a") @db.Uuid
+  threatB    String      @map("threat_b") @db.Uuid
+  similarity Float
+  reason     String
+  status     DedupStatus @default(pending)
+  createdAt  DateTime    @default(now()) @map("created_at")
+  resolvedAt DateTime?   @map("resolved_at")
+
+  @@unique([threatA, threatB])
+  @@map("dedup_candidate")
+}
+
+/// Puntajes EPSS por CVE (snapshot diario de FIRST). Se cruza por CVE al consolidar.
+model EpssScore {
+  cve        String   @id
+  score      Float
+  percentile Float
+  date       DateTime @db.Date
+  previous   Float?
+
+  @@index([score(sort: Desc)])
+  @@map("epss_score")
+}
