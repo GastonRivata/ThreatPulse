@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"
+        xmlns:content="http://purl.org/rss/1.0/modules/content/"
+        xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+        xmlns:dc="http://purl.org/dc/elements/1.1/"
+        xmlns:atom="http://www.w3.org/2005/Atom"
+        >
+
+<channel>
+        <title>BleepingComputer</title>
+
+        <link>https://www.bleepingcomputer.com/</link>
+        <description>BleepingComputer - All Stories</description>
+        <pubDate>Fri, 18 Dec 2026 00:58:57 GMT</pubDate>
+        <generator>https://www.bleepingcomputer.com/</generator>
+        <language>en</language>
+        <atom:link href="https://www.bleepingcomputer.com/feed/" rel="self" type="application/rss+xml" />
+        
+ <item>
+        <title>Booking.com warns of third-party breach exposing ID verification data</title>
+        <link>https://www.bleepingcomputer.com/news/security/bookingcom-warns-of-third-party-breach-exposing-id-verification-data/</link>
+        <pubDate>Thu, 17 Dec 2026 15:19:23 -0500</pubDate>
+        <dc:creator>Lawrence Abrams</dc:creator>
+        
+        <category><![CDATA[Security]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/security/bookingcom-warns-of-third-party-breach-exposing-id-verification-data/</guid>
+        <description><![CDATA[Booking.com is warning about a data breach at a third-party identity verification service provider that exposed potentially sensitive personal information, including identification document data. [...]]]></description>
+ </item>
+
+ <item>
+        <title>Redis suffers security breach exposing customer database backups</title>
+        <link>https://www.bleepingcomputer.com/news/security/redis-suffers-security-breach-exposing-customer-database-backups/</link>
+        <pubDate>Thu, 17 Dec 2026 14:24:00 -0500</pubDate>
+        <dc:creator>Bill Toulas</dc:creator>
+        
+        <category><![CDATA[Security]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/security/redis-suffers-security-breach-exposing-customer-database-backups/</guid>
+        <description><![CDATA[Redis has disclosed a security incident in which attackers gained unauthorized access to its development and software release infrastructure. [...]]]></description>
+ </item>
+
+ <item>
+        <title>Germany sends Android device alerts to Keenadu malware victims</title>
+        <link>https://www.bleepingcomputer.com/news/security/germany-sends-android-device-alerts-to-keenadu-malware-victims/</link>
+        <pubDate>Thu, 17 Dec 2026 12:32:37 -0500</pubDate>
+        <dc:creator>Bill Toulas</dc:creator>
+        
+        <category><![CDATA[Security]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/security/germany-sends-android-device-alerts-to-keenadu-malware-victims/</guid>
+        <description><![CDATA[Germany's Federal Office for Information Security (BSI) has sinkholed the Keenadu Android backdoor communications and is using the malware itself to display pop-up warnings to users with infected devices. [...]]]></description>
+ </item>
+
+ <item>
+        <title>PHP fixes two critical RCE flaws in Apache mod_php</title>
+        <link>https://www.bleepingcomputer.com/news/security/php-fixes-two-critical-rce-flaws-in-apache-mod-php/</link>
+        <pubDate>Thu, 17 Dec 2026 11:38:25 -0500</pubDate>
+        <dc:creator>Lawrence Abrams</dc:creator>
+        
+        <category><![CDATA[Security]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/security/php-fixes-two-critical-rce-flaws-in-apache-mod-php/</guid>
+        <description><![CDATA[The PHP development team has released security updates for multiple vulnerabilities, including two critical flaws that could allow unauthenticated attackers to remotely execute code on Apache web servers. [...]]]></description>
+ </item>
+
+ <item>
+        <title>FTC seeks $1 billion Google settlement over children’s Gemini privacy</title>
+        <link>https://www.bleepingcomputer.com/news/security/ftc-seeks-1-billion-google-settlement-over-childrens-gemini-privacy/</link>
+        <pubDate>Thu, 17 Dec 2026 10:29:51 -0500</pubDate>
+        <dc:creator>Bill Toulas</dc:creator>
+        
+        <category><![CDATA[Security]]></category>
+
+        <category><![CDATA[Artificial Intelligence]]></category>
+
+        <category><![CDATA[Legal]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/security/ftc-seeks-1-billion-google-settlement-over-childrens-gemini-privacy/</guid>
+        <description><![CDATA[The Federal Trade Commission (FTC) is seeking a $1 billion settlement with Google over charges that it violated the Children's Online Privacy Protection Rule (COPPA) and the FTC Act. [...]]]></description>
+ </item>
+
+ <item>
+        <title>NemesIIS exploitation: From reconnaissance to ransomware   </title>
+        <link>https://www.bleepingcomputer.com/news/security/nemesiis-exploitation-from-reconnaissance-to-ransomware/</link>
+        <pubDate>Thu, 17 Dec 2026 10:01:11 -0500</pubDate>
+        <dc:creator>Sponsored by ThreatLocker</dc:creator>
+        
+        <category><![CDATA[Security]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/security/nemesiis-exploitation-from-reconnaissance-to-ransomware/</guid>
+        <description><![CDATA[NemesIIS attacks have escalated from reconnaissance to ransomware deployment, highlighting the risks of returning compromised IIS servers to service. ThreatLocker examines how organizations can investigate potential compromises, verify patches, and limit the impact of exploitation. [...]]]></description>
+ </item>
+
+ <item>
+        <title>Hackers now exploit max-severity SAP NetWeaver flaw in attacks</title>
+        <link>https://www.bleepingcomputer.com/news/security/hackers-now-exploit-max-severity-sap-netweaver-flaw-in-attacks/</link>
+        <pubDate>Thu, 17 Dec 2026 09:27:54 -0500</pubDate>
+        <dc:creator>Sergiu Gatlan</dc:creator>
+        
+        <category><![CDATA[Security]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/security/hackers-now-exploit-max-severity-sap-netweaver-flaw-in-attacks/</guid>
+        <description><![CDATA[Attackers are now exploiting a maximum-severity SAP NetWeaver vulnerability that lets them bypass authentication and impersonate other users. [...]]]></description>
+ </item>
+
+ <item>
+        <title>TikTok fined $2 bilion in Europe over addictive design</title>
+        <link>https://www.bleepingcomputer.com/news/security/eu-fines-tiktok-record-2-billion-over-addictive-design/</link>
+        <pubDate>Thu, 17 Dec 2026 08:24:48 -0500</pubDate>
+        <dc:creator>Sergiu Gatlan</dc:creator>
+        
+        <category><![CDATA[Security]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/security/eu-fines-tiktok-record-2-billion-over-addictive-design/</guid>
+        <description><![CDATA[The European Commission has fined TikTok a record €1.91 billion (approximately $2 billion) for breaching the EU's Digital Services Act (DSA) by failing to address how its addictive design affects users' well-being. [...]]]></description>
+ </item>
+
+ <item>
+        <title>Microsoft: Users may need to reinstall Windows to fix update failures</title>
+        <link>https://www.bleepingcomputer.com/news/microsoft/microsoft-warns-update-failures-may-require-a-windows-reinstall/</link>
+        <pubDate>Thu, 17 Dec 2026 07:21:42 -0500</pubDate>
+        <dc:creator>Sergiu Gatlan</dc:creator>
+        
+        <category><![CDATA[Microsoft]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/microsoft/microsoft-warns-update-failures-may-require-a-windows-reinstall/</guid>
+        <description><![CDATA[Microsoft says users may need to reinstall Windows to resolve a known issue that causes failures when installing the December 2026 security update. [...]]]></description>
+ </item>
+
+ <item>
+        <title>Microsoft: Windows IIS2Bleed flaw now exploited in attacks</title>
+        <link>https://www.bleepingcomputer.com/news/microsoft/microsoft-flags-windows-iis2bleed-flaw-as-actively-exploited/</link>
+        <pubDate>Thu, 17 Dec 2026 06:19:46 -0500</pubDate>
+        <dc:creator>Sergiu Gatlan</dc:creator>
+        
+        <category><![CDATA[Microsoft]]></category>
+
+        <category><![CDATA[Security]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/microsoft/microsoft-flags-windows-iis2bleed-flaw-as-actively-exploited/</guid>
+        <description><![CDATA[Microsoft warned customers on Wednesday that attackers are now exploiting a high-severity flaw recently patched in the Windows HTTP.sys kernel driver. [...]]]></description>
+ </item>
+
+ <item>
+        <title>New GhostBroker Android malware uses 133 exploits to root devices</title>
+        <link>https://www.bleepingcomputer.com/news/security/new-ghostbroker-android-malware-uses-133-exploits-to-root-devices/</link>
+        <pubDate>Thu, 17 Dec 2026 05:00:00 -0500</pubDate>
+        <dc:creator>Bill Toulas</dc:creator>
+        
+        <category><![CDATA[Security]]></category>
+
+        <category><![CDATA[Mobile]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/security/new-ghostbroker-android-malware-uses-133-exploits-to-root-devices/</guid>
+        <description><![CDATA[A new Android malware called GhostBroker, distributed through a fraudulent investment platform, is packing more than 100 exploits to root devices. [...]]]></description>
+ </item>
+
+ <item>
+        <title>US Justice Department confirms cyberattack amid AI hacking wave</title>
+        <link>https://www.bleepingcomputer.com/news/security/us-justice-department-confirms-cyberattack-amid-ai-hacking-wave/</link>
+        <pubDate>Wed, 16 Dec 2026 20:34:34 -0500</pubDate>
+        <dc:creator>Lawrence Abrams</dc:creator>
+        
+        <category><![CDATA[Security]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/security/us-justice-department-confirms-cyberattack-amid-ai-hacking-wave/</guid>
+        <description><![CDATA[The U.S. Department of Justice (DOJ) is investigating a data breach after hackers compromised its emergency communications system in an AI-powered cyberattack exploiting the critical NemesIIS vulnerability. [...]]]></description>
+ </item>
+
+ <item>
+        <title>Luxury watchmaker OMEGA discloses data breach impacting customers</title>
+        <link>https://www.bleepingcomputer.com/news/security/luxury-watchmaker-omega-discloses-data-breach-impacting-customers/</link>
+        <pubDate>Wed, 16 Dec 2026 17:32:21 -0500</pubDate>
+        <dc:creator>Bill Toulas</dc:creator>
+        
+        <category><![CDATA[Security]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/security/luxury-watchmaker-omega-discloses-data-breach-impacting-customers/</guid>
+        <description><![CDATA[Luxury Swiss watchmaker OMEGA disclosed that hackers exploited a vulnerability in a third-party component to access customers' personal data. [...]]]></description>
+ </item>
+
+ <item>
+        <title>Hostelworld data breach exposes guest bookings, contact details</title>
+        <link>https://www.bleepingcomputer.com/news/security/hostelworld-data-breach-exposes-guest-bookings-contact-details/</link>
+        <pubDate>Wed, 16 Dec 2026 16:37:40 -0500</pubDate>
+        <dc:creator>Bill Toulas</dc:creator>
+        
+        <category><![CDATA[Security]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/security/hostelworld-data-breach-exposes-guest-bookings-contact-details/</guid>
+        <description><![CDATA[Online booking platform Hostelworld is notifying customers about a data breach in which attackers exploited a vulnerability in its IT systems to access guest booking information. [...]]]></description>
+ </item>
+
+ <item>
+        <title>Resy dining reservation service taken offline after security incident</title>
+        <link>https://www.bleepingcomputer.com/news/security/resy-dining-reservation-service-taken-offline-after-security-incident/</link>
+        <pubDate>Wed, 16 Dec 2026 15:46:03 -0500</pubDate>
+        <dc:creator>Mayank Parmar</dc:creator>
+        
+        <category><![CDATA[Security]]></category>
+
+        <category><![CDATA[Business]]></category>
+
+        <guid>https://www.bleepingcomputer.com/news/security/resy-dining-reservation-service-taken-offline-after-security-incident/</guid>
+        <description><![CDATA[Resy has confirmed it's investigating suspicious activity on its systems that knocked its restaurant booking service offline for more than seven hours on Wednesday. [...]]]></description>
+ </item>
+
+</channel>
+</rss>

@@ -7,6 +7,7 @@ import {
   type FilterKey, type Filters,
 } from "@threatpulse/core";
 import { ConfidenceBadge, PriorityBadge, SeverityBadge, Tag } from "@/components/badges";
+import { isEarlySignal } from "@/lib/explain";
 import { FilterPanel } from "@/components/filter-panel";
 import { prisma } from "@/lib/db";
 import { fmtDate, fmtNumber, fmtPercent } from "@/lib/format";
@@ -149,6 +150,7 @@ export default async function ThreatsPage({ searchParams }: { searchParams: SP }
                           {x.isKev && <Tag tone="red">KEV</Tag>}
                           {x.kevRansomware && <Tag tone="purple">ransomware</Tag>}
                           {!x.isKev && x.hasPublicExploit && <Tag tone="red">exploit</Tag>}
+                          {isEarlySignal(x.confidenceExplain) && <Tag tone="purple" title={t("threat.earlySignalHint")}>{t("threat.earlySignal")}</Tag>}
                           {pkgs.map((p) => <Tag key={p} title={p ?? undefined}>{p}</Tag>)}
                           {vm && (
                             <Tag tone="red">

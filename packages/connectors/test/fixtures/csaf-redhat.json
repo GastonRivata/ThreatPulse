@@ -1,0 +1,932 @@
+{
+  "document": {
+    "aggregate_severity": {
+      "namespace": "https://access.redhat.com/security/updates/classification/",
+      "text": "Important"
+    },
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "distribution": {
+      "text": "Copyright © Red Hat, Inc. All rights reserved.",
+      "tlp": {
+        "label": "WHITE",
+        "url": "https://www.first.org/tlp/"
+      }
+    },
+    "lang": "en",
+    "notes": [
+      {
+        "category": "summary",
+        "text": "An update for oci-seccomp-bpf-hook is now available for Red Hat Enterprise Linux 9.8 Extended Update Support.\n\nRed Hat Product Security has rated this update as having a security impact of Important. A Common Vulnerability Scoring System (CVSS) base score, which gives a detailed severity rating, is available for each vulnerability from the CVE link(s) in the References section.",
+        "title": "Topic"
+      },
+      {
+        "category": "general",
+        "text": "OCI Hook to generate seccomp json files based on EBF syscalls used by container oci-seccomp-bpf-hook provides a library for applications looking to use the Container Pod concept popularized by Kubernetes.\n\nSecurity Fix(es):\n\n* net/http: golang: Go net/http: Unencrypted HTTP/2 connections vulnerable to Denial of Service (CVE-2026-56853)\n\n* net/textproto: mime/multipart: golang: golang: Denial of Service via memory limit bypass in multipart form parsing (CVE-2026-94440)\n\nFor more details about the security issue(s), including the impact, a CVSS score, acknowledgments, and other related information, refer to the CVE page(s) listed in the References section.",
+        "title": "Details"
+      },
+      {
+        "category": "legal_disclaimer",
+        "text": "This content is licensed under the Creative Commons Attribution 4.0 International License (https://creativecommons.org/licenses/by/4.0/). If you distribute this content, or a modified version of it, you must provide attribution to Red Hat Inc. and provide a link to the original.",
+        "title": "Terms of Use"
+      }
+    ],
+    "publisher": {
+      "category": "vendor",
+      "contact_details": "https://access.redhat.com/security/team/contact/",
+      "issuing_authority": "Red Hat Product Security is responsible for vulnerability handling across all Red Hat products and services.",
+      "name": "Red Hat Product Security",
+      "namespace": "https://www.redhat.com"
+    },
+    "references": [
+      {
+        "category": "self",
+        "summary": "https://access.redhat.com/errata/RHSA-2026:99169",
+        "url": "https://access.redhat.com/errata/RHSA-2026:99169"
+      },
+      {
+        "category": "external",
+        "summary": "https://access.redhat.com/security/updates/classification/#important",
+        "url": "https://access.redhat.com/security/updates/classification/#important"
+      },
+      {
+        "category": "external",
+        "summary": "2515827",
+        "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2515827"
+      },
+      {
+        "category": "external",
+        "summary": "2548341",
+        "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2548341"
+      },
+      {
+        "category": "self",
+        "summary": "Canonical URL",
+        "url": "https://security.access.redhat.com/data/csaf/v2/advisories/2026/rhsa-2026_99169.json"
+      }
+    ],
+    "title": "Red Hat Security Advisory: oci-seccomp-bpf-hook security update",
+    "tracking": {
+      "current_release_date": "2026-12-18T00:16:11+00:00",
+      "generator": {
+        "date": "2026-12-18T00:16:11+00:00",
+        "engine": {
+          "name": "Red Hat SDEngine",
+          "version": "5.6.0"
+        }
+      },
+      "id": "RHSA-2026:99169",
+      "initial_release_date": "2026-11-12T02:33:36+00:00",
+      "revision_history": [
+        {
+          "date": "2026-11-12T02:33:36+00:00",
+          "number": "1",
+          "summary": "Initial version"
+        },
+        {
+          "date": "2026-11-12T02:33:36+00:00",
+          "number": "2",
+          "summary": "Last updated version"
+        },
+        {
+          "date": "2026-12-18T00:16:11+00:00",
+          "number": "3",
+          "summary": "Last generated version"
+        }
+      ],
+      "status": "final",
+      "version": "3"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "branches": [
+          {
+            "branches": [
+              {
+                "category": "product_name",
+                "name": "Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+                "product": {
+                  "name": "Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+                  "product_id": "AppStream-9.8.0.Z.EUS",
+                  "product_identification_helper": {
+                    "cpe": "cpe:/a:redhat:rhel_eus:9.8::appstream"
+                  }
+                }
+              }
+            ],
+            "category": "product_family",
+            "name": "Red Hat Enterprise Linux"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version",
+                "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src",
+                "product": {
+                  "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src",
+                  "product_id": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src",
+                  "product_identification_helper": {
+                    "purl": "pkg:rpm/redhat/oci-seccomp-bpf-hook@1.2.11-4.el9_8?arch=src"
+                  }
+                }
+              }
+            ],
+            "category": "architecture",
+            "name": "src"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version",
+                "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64",
+                "product": {
+                  "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64",
+                  "product_id": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64",
+                  "product_identification_helper": {
+                    "purl": "pkg:rpm/redhat/oci-seccomp-bpf-hook@1.2.11-4.el9_8?arch=aarch64"
+                  }
+                }
+              },
+              {
+                "category": "product_version",
+                "name": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64",
+                "product": {
+                  "name": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64",
+                  "product_id": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64",
+                  "product_identification_helper": {
+                    "purl": "pkg:rpm/redhat/oci-seccomp-bpf-hook-debugsource@1.2.11-4.el9_8?arch=aarch64"
+                  }
+                }
+              },
+              {
+                "category": "product_version",
+                "name": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64",
+                "product": {
+                  "name": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64",
+                  "product_id": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64",
+                  "product_identification_helper": {
+                    "purl": "pkg:rpm/redhat/oci-seccomp-bpf-hook-debuginfo@1.2.11-4.el9_8?arch=aarch64"
+                  }
+                }
+              }
+            ],
+            "category": "architecture",
+            "name": "aarch64"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version",
+                "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le",
+                "product": {
+                  "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le",
+                  "product_id": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le",
+                  "product_identification_helper": {
+                    "purl": "pkg:rpm/redhat/oci-seccomp-bpf-hook@1.2.11-4.el9_8?arch=ppc64le"
+                  }
+                }
+              },
+              {
+                "category": "product_version",
+                "name": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le",
+                "product": {
+                  "name": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le",
+                  "product_id": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le",
+                  "product_identification_helper": {
+                    "purl": "pkg:rpm/redhat/oci-seccomp-bpf-hook-debugsource@1.2.11-4.el9_8?arch=ppc64le"
+                  }
+                }
+              },
+              {
+                "category": "product_version",
+                "name": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le",
+                "product": {
+                  "name": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le",
+                  "product_id": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le",
+                  "product_identification_helper": {
+                    "purl": "pkg:rpm/redhat/oci-seccomp-bpf-hook-debuginfo@1.2.11-4.el9_8?arch=ppc64le"
+                  }
+                }
+              }
+            ],
+            "category": "architecture",
+            "name": "ppc64le"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version",
+                "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x",
+                "product": {
+                  "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x",
+                  "product_id": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x",
+                  "product_identification_helper": {
+                    "purl": "pkg:rpm/redhat/oci-seccomp-bpf-hook@1.2.11-4.el9_8?arch=s390x"
+                  }
+                }
+              },
+              {
+                "category": "product_version",
+                "name": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x",
+                "product": {
+                  "name": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x",
+                  "product_id": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x",
+                  "product_identification_helper": {
+                    "purl": "pkg:rpm/redhat/oci-seccomp-bpf-hook-debugsource@1.2.11-4.el9_8?arch=s390x"
+                  }
+                }
+              },
+              {
+                "category": "product_version",
+                "name": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x",
+                "product": {
+                  "name": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x",
+                  "product_id": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x",
+                  "product_identification_helper": {
+                    "purl": "pkg:rpm/redhat/oci-seccomp-bpf-hook-debuginfo@1.2.11-4.el9_8?arch=s390x"
+                  }
+                }
+              }
+            ],
+            "category": "architecture",
+            "name": "s390x"
+          },
+          {
+            "branches": [
+              {
+                "category": "product_version",
+                "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64",
+                "product": {
+                  "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64",
+                  "product_id": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64",
+                  "product_identification_helper": {
+                    "purl": "pkg:rpm/redhat/oci-seccomp-bpf-hook@1.2.11-4.el9_8?arch=x86_64"
+                  }
+                }
+              },
+              {
+                "category": "product_version",
+                "name": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64",
+                "product": {
+                  "name": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64",
+                  "product_id": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64",
+                  "product_identification_helper": {
+                    "purl": "pkg:rpm/redhat/oci-seccomp-bpf-hook-debugsource@1.2.11-4.el9_8?arch=x86_64"
+                  }
+                }
+              },
+              {
+                "category": "product_version",
+                "name": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64",
+                "product": {
+                  "name": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64",
+                  "product_id": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64",
+                  "product_identification_helper": {
+                    "purl": "pkg:rpm/redhat/oci-seccomp-bpf-hook-debuginfo@1.2.11-4.el9_8?arch=x86_64"
+                  }
+                }
+              }
+            ],
+            "category": "architecture",
+            "name": "x86_64"
+          }
+        ],
+        "category": "vendor",
+        "name": "Red Hat"
+      }
+    ],
+    "relationships": [
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64 as a component of Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+          "product_id": "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64"
+        },
+        "product_reference": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64",
+        "relates_to_product_reference": "AppStream-9.8.0.Z.EUS"
+      },
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le as a component of Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+          "product_id": "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le"
+        },
+        "product_reference": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le",
+        "relates_to_product_reference": "AppStream-9.8.0.Z.EUS"
+      },
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x as a component of Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+          "product_id": "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x"
+        },
+        "product_reference": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x",
+        "relates_to_product_reference": "AppStream-9.8.0.Z.EUS"
+      },
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src as a component of Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+          "product_id": "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src"
+        },
+        "product_reference": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src",
+        "relates_to_product_reference": "AppStream-9.8.0.Z.EUS"
+      },
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64 as a component of Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+          "product_id": "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64"
+        },
+        "product_reference": "oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64",
+        "relates_to_product_reference": "AppStream-9.8.0.Z.EUS"
+      },
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64 as a component of Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+          "product_id": "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64"
+        },
+        "product_reference": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64",
+        "relates_to_product_reference": "AppStream-9.8.0.Z.EUS"
+      },
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le as a component of Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+          "product_id": "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le"
+        },
+        "product_reference": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le",
+        "relates_to_product_reference": "AppStream-9.8.0.Z.EUS"
+      },
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x as a component of Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+          "product_id": "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x"
+        },
+        "product_reference": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x",
+        "relates_to_product_reference": "AppStream-9.8.0.Z.EUS"
+      },
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64 as a component of Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+          "product_id": "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64"
+        },
+        "product_reference": "oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64",
+        "relates_to_product_reference": "AppStream-9.8.0.Z.EUS"
+      },
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64 as a component of Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+          "product_id": "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64"
+        },
+        "product_reference": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64",
+        "relates_to_product_reference": "AppStream-9.8.0.Z.EUS"
+      },
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le as a component of Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+          "product_id": "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le"
+        },
+        "product_reference": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le",
+        "relates_to_product_reference": "AppStream-9.8.0.Z.EUS"
+      },
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x as a component of Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+          "product_id": "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x"
+        },
+        "product_reference": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x",
+        "relates_to_product_reference": "AppStream-9.8.0.Z.EUS"
+      },
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64 as a component of Red Hat Enterprise Linux AppStream EUS (v.9.8)",
+          "product_id": "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64"
+        },
+        "product_reference": "oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64",
+        "relates_to_product_reference": "AppStream-9.8.0.Z.EUS"
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "cve": "CVE-2026-56853",
+      "cwe": {
+        "id": "CWE-770",
+        "name": "Allocation of Resources Without Limits or Throttling"
+      },
+      "discovery_date": "2026-08-13T22:14:53.561638+00:00",
+      "ids": [
+        {
+          "system_name": "Red Hat Bugzilla ID",
+          "text": "2515827"
+        }
+      ],
+      "notes": [
+        {
+          "category": "description",
+          "text": "A flaw was found in the `net/http` component of the Go standard library. When a server is configured to support unencrypted HTTP/2, it reads initial bytes from new connections to detect the HTTP/2 client preface. However, the `ReadHeaderTimeout` is not correctly applied during this process. This oversight could allow a remote attacker to maintain open connections indefinitely, potentially leading to a Denial of Service (DoS) by exhausting server resources.",
+          "title": "Vulnerability description"
+        },
+        {
+          "category": "summary",
+          "text": "net/http: golang: Go net/http: Unencrypted HTTP/2 connections vulnerable to Denial of Service",
+          "title": "Vulnerability summary"
+        },
+        {
+          "category": "other",
+          "text": "Important: Unencrypted HTTP/2 servers are susceptible to a denial of service due to improper handling of ReadHeaderTimeout during the client preface reading phase. This can lead to resource exhaustion and service unavailability in affected Red Hat products configured to support unencrypted HTTP/2.",
+          "title": "Statement"
+        },
+        {
+          "category": "general",
+          "text": "The CVSS score(s) listed for this vulnerability do not reflect the associated product's status, and are included for informational purposes to better understand the severity of this vulnerability.",
+          "title": "CVSS score applicability"
+        }
+      ],
+      "product_status": {
+        "fixed": [
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64"
+        ]
+      },
+      "references": [
+        {
+          "category": "self",
+          "summary": "Canonical URL",
+          "url": "https://access.redhat.com/security/cve/CVE-2026-56853"
+        },
+        {
+          "category": "external",
+          "summary": "RHBZ#2515827",
+          "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2515827"
+        },
+        {
+          "category": "external",
+          "summary": "https://www.cve.org/CVERecord?id=CVE-2026-56853",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-56853"
+        },
+        {
+          "category": "external",
+          "summary": "https://nvd.nist.gov/vuln/detail/CVE-2026-56853",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-56853"
+        },
+        {
+          "category": "external",
+          "summary": "https://go.dev/cl/795540",
+          "url": "https://go.dev/cl/795540"
+        },
+        {
+          "category": "external",
+          "summary": "https://go.dev/issue/80205",
+          "url": "https://go.dev/issue/80205"
+        },
+        {
+          "category": "external",
+          "summary": "https://groups.google.com/g/golang-announce/c/94pEornpRlI",
+          "url": "https://groups.google.com/g/golang-announce/c/94pEornpRlI"
+        },
+        {
+          "category": "external",
+          "summary": "https://pkg.go.dev/vuln/GO-2026-6089",
+          "url": "https://pkg.go.dev/vuln/GO-2026-6089"
+        }
+      ],
+      "release_date": "2026-08-13T21:58:53.092000+00:00",
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "date": "2026-11-12T02:33:36+00:00",
+          "details": "For details on how to apply this update, which includes the changes described in this advisory, refer to:\n\nhttps://access.redhat.com/articles/11258",
+          "product_ids": [
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64"
+          ],
+          "restart_required": {
+            "category": "none"
+          },
+          "url": "https://access.redhat.com/errata/RHSA-2026:99169"
+        }
+      ],
+      "scores": [
+        {
+          "cvss_v3": {
+            "attackComplexity": "LOW",
+            "attackVector": "NETWORK",
+            "availabilityImpact": "HIGH",
+            "baseScore": 7.5,
+            "baseSeverity": "HIGH",
+            "confidentialityImpact": "NONE",
+            "integrityImpact": "NONE",
+            "privilegesRequired": "NONE",
+            "scope": "UNCHANGED",
+            "userInteraction": "NONE",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+            "version": "3.1"
+          },
+          "products": [
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64"
+          ]
+        }
+      ],
+      "threats": [
+        {
+          "category": "impact",
+          "details": "Important"
+        }
+      ],
+      "title": "net/http: golang: Go net/http: Unencrypted HTTP/2 connections vulnerable to Denial of Service"
+    },
+    {
+      "cve": "CVE-2026-78660",
+      "cwe": {
+        "id": "CWE-444",
+        "name": "Inconsistent Interpretation of HTTP Requests"
+      },
+      "discovery_date": "2026-10-08T23:01:13.561809+00:00",
+      "ids": [
+        {
+          "system_name": "Red Hat Bugzilla ID",
+          "text": "2548340"
+        }
+      ],
+      "notes": [
+        {
+          "category": "description",
+          "text": "A flaw was found in Go's net/http package. When operating as a reverse proxy, the HTTP/2 implementation does not properly validate framing-related headers in responses received from upstream servers before forwarding them to downstream HTTP/1 clients. A malicious upstream server can exploit this flaw by sending malformed response headers, resulting in HTTP response smuggling, where message boundaries between the proxy and client become desynchronized. This issue may allow attackers to bypass security controls, poison web caches, or intercept sensitive data from other user sessions.",
+          "title": "Vulnerability description"
+        },
+        {
+          "category": "summary",
+          "text": "net/http: golang: golang.org/x/net/http2: net/http: HTTP response smuggling via malformed HTTP/2 framing headers",
+          "title": "Vulnerability summary"
+        },
+        {
+          "category": "other",
+          "text": "Red Hat has determined that this vulnerability affects products that use the Go `net/http` HTTP/2 implementation as a reverse proxy between an upstream server and an HTTP/1 client. Exploitation requires a malicious or compromised upstream server to send malformed framing-related response headers. Successful exploitation may allow HTTP response smuggling, which can bypass security controls or affect the integrity and confidentiality of proxied traffic. Red Hat is addressing affected products through the applicable security updates.",
+          "title": "Statement"
+        },
+        {
+          "category": "general",
+          "text": "The CVSS score(s) listed for this vulnerability do not reflect the associated product's status, and are included for informational purposes to better understand the severity of this vulnerability.",
+          "title": "CVSS score applicability"
+        }
+      ],
+      "product_status": {
+        "fixed": [
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64"
+        ]
+      },
+      "references": [
+        {
+          "category": "self",
+          "summary": "Canonical URL",
+          "url": "https://access.redhat.com/security/cve/CVE-2026-78660"
+        },
+        {
+          "category": "external",
+          "summary": "RHBZ#2548340",
+          "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2548340"
+        },
+        {
+          "category": "external",
+          "summary": "https://www.cve.org/CVERecord?id=CVE-2026-78660",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-78660"
+        },
+        {
+          "category": "external",
+          "summary": "https://nvd.nist.gov/vuln/detail/CVE-2026-78660",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-78660"
+        },
+        {
+          "category": "external",
+          "summary": "https://go.dev/cl/835145",
+          "url": "https://go.dev/cl/835145"
+        },
+        {
+          "category": "external",
+          "summary": "https://go.dev/cl/836385",
+          "url": "https://go.dev/cl/836385"
+        },
+        {
+          "category": "external",
+          "summary": "https://go.dev/issue/81115",
+          "url": "https://go.dev/issue/81115"
+        },
+        {
+          "category": "external",
+          "summary": "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI",
+          "url": "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI"
+        },
+        {
+          "category": "external",
+          "summary": "https://pkg.go.dev/vuln/GO-2026-6610",
+          "url": "https://pkg.go.dev/vuln/GO-2026-6610"
+        }
+      ],
+      "release_date": "2026-10-08T22:53:59.334000+00:00",
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "date": "2026-11-12T02:33:36+00:00",
+          "details": "For details on how to apply this update, which includes the changes described in this advisory, refer to:\n\nhttps://access.redhat.com/articles/11258",
+          "product_ids": [
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64"
+          ],
+          "restart_required": {
+            "category": "none"
+          },
+          "url": "https://access.redhat.com/errata/RHSA-2026:99169"
+        },
+        {
+          "category": "workaround",
+          "details": "Until the applicable security update is installed, avoid using affected Go-based reverse proxies to forward responses from untrusted upstream servers to HTTP/1 clients. Where this topology is required, restrict upstream connections to trusted servers and use a proxy or filtering layer that rejects malformed HTTP framing-related response headers. Apply the relevant Red Hat security update and restart or redeploy affected services.",
+          "product_ids": [
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64"
+          ]
+        }
+      ],
+      "scores": [
+        {
+          "cvss_v3": {
+            "attackComplexity": "LOW",
+            "attackVector": "NETWORK",
+            "availabilityImpact": "NONE",
+            "baseScore": 7.5,
+            "baseSeverity": "HIGH",
+            "confidentialityImpact": "NONE",
+            "integrityImpact": "HIGH",
+            "privilegesRequired": "NONE",
+            "scope": "UNCHANGED",
+            "userInteraction": "NONE",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+            "version": "3.1"
+          },
+          "products": [
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64"
+          ]
+        }
+      ],
+      "threats": [
+        {
+          "category": "impact",
+          "details": "Moderate"
+        }
+      ],
+      "title": "net/http: golang: golang.org/x/net/http2: net/http: HTTP response smuggling via malformed HTTP/2 framing headers"
+    },
+    {
+      "cve": "CVE-2026-94440",
+      "cwe": {
+        "id": "CWE-770",
+        "name": "Allocation of Resources Without Limits or Throttling"
+      },
+      "discovery_date": "2026-10-08T23:01:17.316758+00:00",
+      "ids": [
+        {
+          "system_name": "Red Hat Bugzilla ID",
+          "text": "2548341"
+        }
+      ],
+      "notes": [
+        {
+          "category": "description",
+          "text": "A flaw was found in the mime/multipart and net/textproto packages in Go. A remote attacker could exploit this vulnerability by submitting a crafted multipart form request that bypasses configured memory limits when the remaining boundary limit is small. This issue allows the application to read an arbitrarily long line into memory, leading to excessive resource consumption and a Denial of Service (DoS).",
+          "title": "Vulnerability description"
+        },
+        {
+          "category": "summary",
+          "text": "net/textproto: mime/multipart: golang: golang: Denial of Service via memory limit bypass in multipart form parsing",
+          "title": "Vulnerability summary"
+        },
+        {
+          "category": "other",
+          "text": "This vulnerability is rated as having a Moderate severity for Red Hat products because, while an unauthenticated remote attacker can trigger excessive memory consumption leading to a denial of service, exploitation cannot lead to code execution or information disclosure. The issue specifically threatens Go-based services and daemons that accept and process incoming multipart HTTP form payloads. Applications built with Go that do not expose web interfaces or parse multipart request streams are unaffected by this flaw.",
+          "title": "Statement"
+        },
+        {
+          "category": "general",
+          "text": "The CVSS score(s) listed for this vulnerability do not reflect the associated product's status, and are included for informational purposes to better understand the severity of this vulnerability.",
+          "title": "CVSS score applicability"
+        }
+      ],
+      "product_status": {
+        "fixed": [
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x",
+          "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64"
+        ]
+      },
+      "references": [
+        {
+          "category": "self",
+          "summary": "Canonical URL",
+          "url": "https://access.redhat.com/security/cve/CVE-2026-94440"
+        },
+        {
+          "category": "external",
+          "summary": "RHBZ#2548341",
+          "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2548341"
+        },
+        {
+          "category": "external",
+          "summary": "https://www.cve.org/CVERecord?id=CVE-2026-94440",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-94440"
+        },
+        {
+          "category": "external",
+          "summary": "https://nvd.nist.gov/vuln/detail/CVE-2026-94440",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-94440"
+        },
+        {
+          "category": "external",
+          "summary": "https://go.dev/cl/847307",
+          "url": "https://go.dev/cl/847307"
+        },
+        {
+          "category": "external",
+          "summary": "https://go.dev/issue/81741",
+          "url": "https://go.dev/issue/81741"
+        },
+        {
+          "category": "external",
+          "summary": "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI",
+          "url": "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI"
+        },
+        {
+          "category": "external",
+          "summary": "https://pkg.go.dev/vuln/GO-2026-6608",
+          "url": "https://pkg.go.dev/vuln/GO-2026-6608"
+        }
+      ],
+      "release_date": "2026-10-08T22:53:58.959000+00:00",
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "date": "2026-11-12T02:33:36+00:00",
+          "details": "For details on how to apply this update, which includes the changes described in this advisory, refer to:\n\nhttps://access.redhat.com/articles/11258",
+          "product_ids": [
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64"
+          ],
+          "restart_required": {
+            "category": "none"
+          },
+          "url": "https://access.redhat.com/errata/RHSA-2026:99169"
+        }
+      ],
+      "scores": [
+        {
+          "cvss_v3": {
+            "attackComplexity": "LOW",
+            "attackVector": "NETWORK",
+            "availabilityImpact": "HIGH",
+            "baseScore": 7.5,
+            "baseSeverity": "HIGH",
+            "confidentialityImpact": "NONE",
+            "integrityImpact": "NONE",
+            "privilegesRequired": "NONE",
+            "scope": "UNCHANGED",
+            "userInteraction": "NONE",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+            "version": "3.1"
+          },
+          "products": [
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.src",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-0:1.2.11-4.el9_8.x86_64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debuginfo-0:1.2.11-4.el9_8.x86_64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.aarch64",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.ppc64le",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.s390x",
+            "AppStream-9.8.0.Z.EUS:oci-seccomp-bpf-hook-debugsource-0:1.2.11-4.el9_8.x86_64"
+          ]
+        }
+      ],
+      "threats": [
+        {
+          "category": "impact",
+          "details": "Moderate"
+        }
+      ],
+      "title": "net/textproto: mime/multipart: golang: golang: Denial of Service via memory limit bypass in multipart form parsing"
+    }
+  ]
+}

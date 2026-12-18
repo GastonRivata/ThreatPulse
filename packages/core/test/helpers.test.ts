@@ -83,3 +83,33 @@ describe("cvss3BaseScore", () => {
     expect(cvss3BaseScore("CVSS:4.0/AV:N")).toBeNull();
   });
 });
+
+import { guessIocType, normalizeIoc } from "../src/iocs.js";
+import { plainTitle, toPlainText } from "../src/text.js";
+
+describe("IoCs", () => {
+  it("valida y normaliza, aceptando valores desactivados", () => {
+    expect(normalizeIoc("domain", "Evil[.]Example[.]com.")).toBe("evil.example.com");
+    expect(normalizeIoc("url", "hxxp://evil[.]example[.]com/a")).toBe("http://evil.example.com/a");
+    expect(normalizeIoc("url", "javascript:alert(1)")).toBeNull();
+    expect(normalizeIoc("ipv4", "203.0.113.7:443")).toBe("203.0.113.7");
+    expect(normalizeIoc("ipv4", "999.1.1.1")).toBeNull();
+    expect(normalizeIoc("sha256", "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855")).toMatch(/^e3b0/);
+    expect(normalizeIoc("md5", "xyz")).toBeNull();
+  });
+  it("adivina el tipo", () => {
+    expect(guessIocType("1.2.3.4")).toBe("ipv4");
+    expect(guessIocType("hxxps://a.example.com/x")).toBe("url");
+    expect(guessIocType("d41d8cd98f00b204e9800998ecf8427e")).toBe("md5");
+    expect(guessIocType("bad.example.org")).toBe("domain");
+  });
+});
+
+describe("texto", () => {
+  it("decodifica entidades sin reconstruir etiquetas ejecutables", () => {
+    expect(toPlainText("It&#8217;s &quot;ok&quot; &amp; fine&#x2026;")).toBe("It’s \"ok\" & fine…");
+    expect(toPlainText("&lt;script&gt;alert(1)&lt;/script&gt;")).toBe("<script>alert(1)</script>");
+    expect(toPlainText("a&#0;b")).toBe("a b");
+    expect(plainTitle("<b>Hola</b>\n  mundo")).toBe("Hola mundo");
+  });
+});

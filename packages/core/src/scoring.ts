@@ -60,9 +60,16 @@ export function scoreConfidence(
     return { score: w.rejected, label: "unconfirmed", steps };
   }
 
+  // Fuentes independientes: cada organización de nivel A/B cuenta; medios y señales (C/D) suman como mucho una,
+  // porque suelen citar al mismo origen.
   const publishers = new Map<string, string>();
-  for (const r of reports) if (!publishers.has(r.publisher)) publishers.set(r.publisher, r.sourceName);
-  const extra = publishers.size - 1;
+  const strong = new Set<string>();
+  const weak = new Set<string>();
+  for (const r of reports) {
+    if (!publishers.has(r.publisher)) publishers.set(r.publisher, r.sourceName);
+    (r.tier === "A" || r.tier === "B" ? strong : weak).add(r.publisher);
+  }
+  const extra = strong.size + Math.min(weak.size, 1) - 1;
   if (extra > 0) {
     const delta = Math.min(extra * w.perIndependentSource, w.maxCorroboration);
     score += delta;
@@ -94,9 +101,11 @@ export function scoreConfidence(
     steps.push({ rule: "contradiction", delta: w.contradiction, evidence: "severidades que no coinciden entre fuentes" });
   }
 
-  if (reports.every((r) => r.tier === "D") && score > w.onlyTierDCap) {
-    steps.push({ rule: "only_tier_d", delta: w.onlyTierDCap - score });
-    score = w.onlyTierDCap;
+  // Solo fuentes de nivel D: siempre queda marcado (la interfaz lo muestra como señal temprana) y con tope.
+  if (reports.length && reports.every((r) => r.tier === "D")) {
+    const delta = Math.min(0, w.onlyTierDCap - score);
+    steps.push({ rule: "only_tier_d", delta });
+    score += delta;
   }
 
   score = clamp(score);

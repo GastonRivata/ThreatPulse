@@ -6,13 +6,8 @@ export function toPlainText(input: string | null | undefined): string {
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/(p|div|li|h\d)>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/[ \t]+/g, " ")
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => decodeEntity(e) ?? m)
+    .replace(/[ \t\u00a0]+/g, " ")
     .replace(/\n\s*\n\s*/g, "\n\n")
     .trim();
 }
@@ -43,4 +38,29 @@ export function markdownToPlain(md: string | null | undefined): string {
     .replace(/^\s*[-*]\s+/gm, "")
     .replace(/\n{2,}/g, "\n")
     .trim();
+}
+
+const NAMED: Record<string, string> = {
+  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", mdash: "—", ndash: "–",
+  lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", laquo: "«", raquo: "»", copy: "©", reg: "®", trade: "™",
+};
+
+function decodeEntity(e: string): string | undefined {
+  if (e[0] === "#") {
+    const code = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+    // Sin caracteres de control ni sustitutos sueltos.
+    if (!Number.isFinite(code) || code < 32 || (code >= 0xd800 && code <= 0xdfff) || code > 0x10ffff) return " ";
+    return String.fromCodePoint(code);
+  }
+  return NAMED[e.toLowerCase()];
+}
+
+/** Texto plano de una línea (títulos). */
+export function plainTitle(input: string | null | undefined, max = 300): string {
+  return truncate(toPlainText(input).replace(/\s+/g, " ").trim(), max);
+}
+
+/** Decodifica una vez las entidades de XML/HTML (para texto de feeds con HTML escapado). No interpreta etiquetas. */
+export function decodeEntities(input: string): string {
+  return input.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => decodeEntity(e) ?? m);
 }

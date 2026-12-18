@@ -37,7 +37,7 @@ const keyOf = (o: unknown) => createHash("sha1").update(JSON.stringify(o)).diges
  * por cualquiera de sus identificadores (CVE, GHSA, PYSEC…). Si los identificadores
  * apuntan a varias amenazas, las fusiona en la más antigua.
  */
-export async function ingestReport(prisma: PrismaClient, meta: SourceMeta, report: NormalizedReport): Promise<IngestResult> {
+export async function ingestReport(prisma: PrismaClient, meta: SourceMeta, report: NormalizedReport, opts: { additive?: boolean } = {}): Promise<IngestResult> {
   const ids = sortIdentifiers(report.identifiers);
   if (ids.length === 0) throw new Error(`Reporte ${report.externalId} sin identificadores`);
   const hash = contentHash(report);
@@ -52,6 +52,9 @@ export async function ingestReport(prisma: PrismaClient, meta: SourceMeta, repor
 
       let threatId: string;
       let isNewThreat = false;
+      // Sin identificadores conocidos: se busca una amenaza que comparta IoCs con este reporte.
+      const viaIoc = threatIds.length === 0 ? await threatSharingIocs(tx, meta.id, report) : null;
+      if (viaIoc) threatIds.push(viaIoc);
       if (threatIds.length === 0) {
         threatId = await createThreat(tx, report, ids[0]!);
         isNewThreat = true;
@@ -87,12 +90,82 @@ export async function ingestReport(prisma: PrismaClient, meta: SourceMeta, repor
         update: data,
       });
 
-      await replaceDetails(tx, threatId, meta.id, report);
+      await replaceDetails(tx, threatId, meta.id, report, { additive: Boolean(opts.additive) });
       await tx.threat.update({ where: { id: threatId }, data: { needsRescore: true } });
       return { outcome: prev ? "updated" : "created", threatId, isNewThreat };
     },
     { timeout: 30_000 },
   );
+}
+
+/**
+ * Punto de entrada de la ingesta.
+ * - Con menciones (notas, blogs, avisos que cubren varios CVEs): el reporte se cuelga de cada CVE mencionado,
+ *   sin fusionar esos CVEs entre sí. Con `attachOnly`, solo de los que ya existen.
+ * - Sin CVE: se guarda con su propio identificador y, si la amenaza es nueva, se buscan parecidas
+ *   para revisión manual.
+ */
+export async function ingest(prisma: PrismaClient, meta: SourceMeta, report: NormalizedReport): Promise<IngestResult[]> {
+  const mentions = [...new Set(report.mentions ?? [])].slice(0, 25);
+  if (mentions.length) {
+    const out: IngestResult[] = [];
+    for (const cve of mentions) {
+      if (report.attachOnly) {
+        const known = await prisma.threatIdentifier.findUnique({ where: { scheme_value: { scheme: "CVE", value: cve } }, select: { threatId: true } });
+        if (!known) continue;
+      }
+      const { mentions: _m, attachOnly: _a, ...rest } = report;
+      out.push(await ingestReport(prisma, meta, { ...rest, externalId: `${report.externalId}#${cve}`.slice(0, 500), identifiers: [{ scheme: "CVE", value: cve }] }, { additive: true }));
+    }
+    return out;
+  }
+  if (report.attachOnly) return [];
+  const res = await ingestReport(prisma, meta, report);
+  if (res.isNewThreat && !report.identifiers.some((i) => i.scheme === "CVE")) await flagSimilar(prisma, res.threatId);
+  return [res];
+}
+
+/** Umbral de similitud de títulos (pg_trgm) para proponer una fusión a revisión manual. */
+export const SIMILARITY_THRESHOLD = 0.55;
+
+/** Propone (no ejecuta) fusiones con amenazas recientes sin CVE de título parecido. */
+export async function flagSimilar(prisma: PrismaClient, threatId: string): Promise<number> {
+  const rows = await prisma.$queryRaw<{ id: string; sim: number }[]>`
+    SELECT o.id, similarity(o.title, t.title)::float8 AS sim
+    FROM threat t
+    JOIN threat o ON o.id <> t.id AND o.merged_into_id IS NULL AND o.type = t.type
+      AND o.first_seen_at > now() - interval '21 days' AND o.title % t.title
+    WHERE t.id = ${threatId}::uuid
+      -- Solo notas sin identificador oficial: los avisos con id propio (USN, FG-IR, VU#…) nunca son duplicados entre sí.
+      AND NOT EXISTS (SELECT 1 FROM threat_identifier i WHERE i.threat_id = t.id AND i.scheme <> 'REF')
+      AND NOT EXISTS (SELECT 1 FROM threat_identifier i WHERE i.threat_id = o.id AND i.scheme <> 'REF')
+    ORDER BY sim DESC LIMIT 3`;
+  let n = 0;
+  for (const r of rows.filter((r) => r.sim >= SIMILARITY_THRESHOLD)) {
+    await prisma.dedupCandidate.upsert({
+      where: { threatA_threatB: { threatA: r.id, threatB: threatId } },
+      create: { threatA: r.id, threatB: threatId, similarity: r.sim, reason: `títulos parecidos (${Math.round(r.sim * 100)} %)` },
+      update: {},
+    });
+    n++;
+  }
+  return n;
+}
+
+/** Resuelve una propuesta de fusión (revisión manual). */
+export async function resolveCandidate(prisma: PrismaClient, id: string, action: "merge" | "reject"): Promise<void> {
+  const c = await prisma.dedupCandidate.findUniqueOrThrow({ where: { id } });
+  if (c.status !== "pending") throw new Error(`La propuesta ${id} ya está ${c.status}`);
+  if (action === "reject") {
+    await prisma.dedupCandidate.update({ where: { id }, data: { status: "rejected", resolvedAt: new Date() } });
+    return;
+  }
+  await prisma.$transaction(async (tx) => {
+    const [a, b] = await Promise.all([tx.threat.findUniqueOrThrow({ where: { id: c.threatA } }), tx.threat.findUniqueOrThrow({ where: { id: c.threatB } })]);
+    const [into, from] = a.createdAt <= b.createdAt ? [a, b] : [b, a];
+    await mergeThreats(tx, into.mergedIntoId ?? into.id, from.id, `revisión manual: ${c.reason}`);
+    await tx.dedupCandidate.update({ where: { id }, data: { status: "merged", resolvedAt: new Date() } });
+  });
 }
 
 async function createThreat(tx: Tx, report: NormalizedReport, primary: { scheme: string; value: string }): Promise<string> {
@@ -106,8 +179,9 @@ async function createThreat(tx: Tx, report: NormalizedReport, primary: { scheme:
 }
 
 /** Reemplaza lo que esta fuente aporta a la amenaza: productos, referencias, remediaciones y CWEs. */
-async function replaceDetails(tx: Tx, threatId: string, sourceId: string, r: NormalizedReport) {
-  await tx.affectedProduct.deleteMany({ where: { threatId, sourceId } });
+async function replaceDetails(tx: Tx, threatId: string, sourceId: string, r: NormalizedReport, opts: { additive: boolean }) {
+  // Reportes por mención (varias notas de la misma fuente sobre una amenaza): se suma, no se reemplaza.
+  if (!opts.additive) await tx.affectedProduct.deleteMany({ where: { threatId, sourceId } });
   if (r.affected?.length) {
     await tx.affectedProduct.createMany({
       data: r.affected.map((a) => {
@@ -132,7 +206,7 @@ async function replaceDetails(tx: Tx, threatId: string, sourceId: string, r: Nor
     });
   }
 
-  await tx.reference.deleteMany({ where: { threatId, sourceId } });
+  if (!opts.additive) await tx.reference.deleteMany({ where: { threatId, sourceId } });
   if (r.references?.length) {
     await tx.reference.createMany({
       data: r.references.filter((x) => /^https?:\/\//i.test(x.url)).map((x) => ({ threatId, sourceId, url: x.url.slice(0, 2000), kind: x.kind })),
@@ -140,7 +214,7 @@ async function replaceDetails(tx: Tx, threatId: string, sourceId: string, r: Nor
     });
   }
 
-  await tx.remediation.deleteMany({ where: { threatId, sourceId } });
+  if (!opts.additive) await tx.remediation.deleteMany({ where: { threatId, sourceId } });
   if (r.remediations?.length) {
     await tx.remediation.createMany({
       data: r.remediations.map((x) => ({
@@ -162,6 +236,55 @@ async function replaceDetails(tx: Tx, threatId: string, sourceId: string, r: Nor
     await tx.cwe.createMany({ data: cwes.map((id) => ({ id, name: cweName(id) ?? id, owaspCategory: owaspForCwe(id) ?? null })), skipDuplicates: true });
     await tx.threatCwe.createMany({ data: cwes.map((cweId) => ({ threatId, cweId })), skipDuplicates: true });
   }
+
+  if (r.iocs?.length) await upsertIocs(tx, threatId, sourceId, r.iocs);
+
+  if (r.tags?.length) {
+    for (const t of r.tags.slice(0, 50)) {
+      const value = t.value.slice(0, 200);
+      await tx.tag.upsert({
+        where: { threatId_kind_value: { threatId, kind: t.kind, value } },
+        create: { threatId, kind: t.kind, value, aliases: (t.aliases ?? []).slice(0, 20) },
+        update: { aliases: (t.aliases ?? []).slice(0, 20) },
+      });
+    }
+  }
+}
+
+/** Inserta o actualiza IoCs (únicos por fuente, tipo y valor) y los cuelga de la amenaza. */
+async function upsertIocs(tx: Tx, threatId: string, sourceId: string, iocs: NonNullable<NormalizedReport["iocs"]>) {
+  const rows = new Map<string, (typeof iocs)[number]>();
+  for (const i of iocs) rows.set(`${i.type}|${i.value}`, i);
+  const list = [...rows.values()].slice(0, 5000);
+  await tx.$executeRaw`
+    INSERT INTO ioc (id, threat_id, source_id, type, value, first_seen, last_seen, confidence)
+    SELECT gen_random_uuid(), ${threatId}::uuid, ${sourceId}, t::"IocType", v, fs, ls, c
+    FROM unnest(${list.map((i) => i.type)}::text[], ${list.map((i) => i.value.slice(0, 2048))}::text[],
+                ${list.map((i) => i.firstSeen ?? null)}::timestamptz[], ${list.map((i) => i.lastSeen ?? i.firstSeen ?? null)}::timestamptz[],
+                ${list.map((i) => i.confidence ?? null)}::int[]) AS x(t, v, fs, ls, c)
+    ON CONFLICT (source_id, type, value) DO UPDATE SET
+      threat_id = EXCLUDED.threat_id,
+      first_seen = LEAST(ioc.first_seen, EXCLUDED.first_seen),
+      last_seen = GREATEST(ioc.last_seen, EXCLUDED.last_seen),
+      confidence = COALESCE(EXCLUDED.confidence, ioc.confidence)`;
+}
+
+/**
+ * Amenaza de otra fuente que comparte IoCs con el reporte: un hash basta; con IPs, dominios o URLs hacen falta dos.
+ * Así un informe de investigación sin CVE se une a la familia de malware que ya tenía esos indicadores.
+ */
+async function threatSharingIocs(tx: Tx, sourceId: string, r: NormalizedReport): Promise<string | null> {
+  if (!r.iocs?.length) return null;
+  const list = r.iocs.slice(0, 2000);
+  const rows = await tx.$queryRaw<{ threat_id: string; hits: bigint; hashes: bigint }[]>`
+    SELECT i.threat_id, count(*) AS hits, count(*) FILTER (WHERE i.type IN ('md5', 'sha1', 'sha256')) AS hashes
+    FROM ioc i
+    JOIN unnest(${list.map((x) => x.type)}::text[], ${list.map((x) => x.value)}::text[]) AS q(t, v) ON i.type::text = q.t AND i.value = q.v
+    JOIN threat th ON th.id = i.threat_id AND th.merged_into_id IS NULL
+    WHERE i.source_id <> ${sourceId} AND i.threat_id IS NOT NULL
+    GROUP BY i.threat_id ORDER BY hashes DESC, hits DESC LIMIT 1`;
+  const best = rows[0];
+  return best && (best.hashes > 0n || best.hits >= 2n) ? best.threat_id : null;
 }
 
 /** Fusiona `fromId` en `intoId`. Reversible: la amenaza absorbida queda con merged_into_id. */

@@ -5,6 +5,8 @@ const schema = z.object({
   REDIS_URL: z.string().default("redis://localhost:6379"),
   NVD_API_KEY: z.string().optional(),
   GITHUB_TOKEN: z.string().optional(),
+  /** Clave gratuita de abuse.ch (auth.abuse.ch) para ThreatFox, URLhaus y MalwareBazaar. */
+  ABUSECH_AUTH_KEY: z.string().optional(),
   /** URL o email de contacto que va en el User-Agent, como piden NVD y otras fuentes. */
   CONTACT_URL: z.string().default("https://github.com/threatpulse"),
   BACKFILL_DAYS: z.coerce.number().int().min(1).max(120).default(30),
@@ -26,6 +28,7 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
   const env = parsed.data;
   if (!env.NVD_API_KEY?.trim()) env.NVD_API_KEY = undefined;
   if (!env.GITHUB_TOKEN?.trim()) env.GITHUB_TOKEN = undefined;
+  if (!env.ABUSECH_AUTH_KEY?.trim()) env.ABUSECH_AUTH_KEY = undefined;
   return env;
 }
 
