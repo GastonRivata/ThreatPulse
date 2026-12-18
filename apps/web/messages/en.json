@@ -8,7 +8,8 @@
     "threats": "Threats",
     "sources": "Source status",
     "main": "Main",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "mine": "My space"
   },
   "theme": {
     "label": "Theme",
@@ -393,5 +394,158 @@
     "newBadge": "New",
     "kevBadge": "Added to KEV",
     "empty": "No threats yet."
+  },
+  "auth": {
+    "title": "Sign in",
+    "intro": "Administrator access for watchlists, saved views and alerts.",
+    "notConfigured": "Sign-in is not configured: ADMIN_EMAIL, ADMIN_PASSWORD_HASH or AUTH_SECRET are missing.",
+    "tooMany": "Too many attempts. Wait a few minutes and try again.",
+    "invalid": "Wrong email or password.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "logout": "Sign out",
+    "login": "Sign in"
+  },
+  "mine": {
+    "title": "My space",
+    "nav": {
+      "overview": "Overview",
+      "views": "My views",
+      "following": "Following",
+      "watchlists": "Watchlists",
+      "alerts": "Alerts"
+    },
+    "overview": {
+      "activeRules": "Active alert rules",
+      "deliveries": "{sent, plural, one {# alert} other {# alerts}} sent in the last 24 h; {pending} pending.",
+      "start": "To start, load a watchlist from your package.json, requirements.txt, pom.xml or go.mod, add a channel (e.g. your email) and a rule linking them."
+    },
+    "flash": {
+      "ok": {
+        "view_saved": "View saved.",
+        "deleted": "Deleted.",
+        "saved": "Watchlist saved. Alerts for threats that already affect it go out on the worker's next pass.",
+        "channel_created": "Channel added. Try it with \"Test\".",
+        "test_sent": "Test message sent.",
+        "rule_created": "Rule created. If it uses a watchlist, existing threats are checked too.",
+        "updated": "Updated."
+      },
+      "error": {
+        "invalid": "Check the form.",
+        "name": "Name is required (up to 80 characters).",
+        "too_big": "The file is larger than 2 MB.",
+        "empty": "Upload a file or paste its content.",
+        "format": "Could not read the file. Formats: package.json, package-lock.json, requirements.txt, pom.xml or go.mod.",
+        "no_items": "No dependencies found in the file.",
+        "channel": "Check the channel details.",
+        "channel_email": "Invalid email.",
+        "channel_telegram": "Check the bot token and chat (number or @channel).",
+        "channel_slack": "Must be a Slack webhook URL (https://hooks.slack.com/...).",
+        "channel_discord": "Must be a Discord webhook URL (https://discord.com/api/webhooks/...).",
+        "channel_webhook": "The URL must use https.",
+        "test_failed": "The test message could not be sent. See the channel for details.",
+        "rule": "Check the rule: it needs a name and at least one channel.",
+        "generic": "The action could not be completed."
+      }
+    },
+    "views": {
+      "intro": "Saved searches from the list. You can also save the current search from the list.",
+      "delete": "Delete",
+      "empty": "No saved views yet.",
+      "name": "Name",
+      "namePlaceholder": "View name",
+      "query": "List link or filters",
+      "save": "Save view"
+    },
+    "following": {
+      "intro": "Threats you follow. With a rule that includes \"threats I follow\", you'll hear when they reach KEV, get an exploit or a fix.",
+      "patch": "fixed",
+      "unfollow": "Unfollow",
+      "follow": "Follow",
+      "empty": "You don't follow any threat. Use \"Follow\" on each threat page."
+    },
+    "watchlists": {
+      "intro": "A watchlist is the list of packages you use. ThreatPulse matches it against threats and, with pinned versions, tells you whether your version is affected.",
+      "summary": "{count, plural, one {# package} other {# packages}} · {origin}",
+      "empty": "No watchlists yet.",
+      "new": "New watchlist (or replace one with the same name)",
+      "name": "Name",
+      "file": "Dependency file",
+      "formats": "package.json, package-lock.json (exact versions), requirements.txt, pom.xml or go.mod. Up to 2 MB.",
+      "paste": "…or paste its content",
+      "format": "Format",
+      "pasteLabel": "File content",
+      "privacy": "Only package names and versions are stored. The file is neither stored nor executed.",
+      "save": "Save watchlist",
+      "loaded": "Loaded {n} packages{skipped, plural, =0 {} one {; # entry could not be read} other {; # entries could not be read}}.",
+      "delete": "Delete watchlist",
+      "matchSummary": "{affected, plural, one {# threat affects} other {# threats affect}} your versions; {review} to review (no pinned version or no ranges). {packages} packages.",
+      "matches": "Threats affecting you",
+      "affected": "Affected",
+      "review": "Review",
+      "noVersion": "(no pinned version)",
+      "fixedIn": "fixed in {version}",
+      "noMatches": "No known threat affects these packages.",
+      "packages": "Packages ({count})",
+      "package": "Package",
+      "ecosystem": "Ecosystem",
+      "version": "Version"
+    },
+    "alerts": {
+      "channels": "Channels",
+      "kinds": {
+        "email": "Email",
+        "telegram": "Telegram",
+        "slack": "Slack",
+        "discord": "Discord",
+        "webhook": "Webhook"
+      },
+      "lastError": "Last error: {error}",
+      "lastOk": "Last sent: {date}",
+      "test": "Test",
+      "delete": "Delete",
+      "noChannels": "No channels yet.",
+      "newChannel": "Add a channel",
+      "channelName": "Name",
+      "fields": {
+        "to": "Destination email",
+        "botToken": "Bot token",
+        "chatId": "Chat ID or @channel",
+        "url_slack": "Slack webhook URL",
+        "url_discord": "Discord webhook URL",
+        "url_webhook": "URL (https)",
+        "secret": "Signing secret (optional, HMAC-SHA256)"
+      },
+      "add": "Add",
+      "secretsNote": "Tokens and URLs are stored encrypted. Webhooks may only target public https addresses.",
+      "rules": "Rules",
+      "paused": "paused",
+      "ruleWatchlist": "watchlist {name}",
+      "ruleFilters": "with filters",
+      "ruleFollows": "threats I follow",
+      "ruleAll": "every new threat",
+      "seeFilters": "see filters",
+      "pause": "Pause",
+      "resume": "Resume",
+      "noRules": "No rules yet.",
+      "newRule": "New rule",
+      "ruleName": "Name",
+      "watchlist": "Watchlist",
+      "noWatchlist": "None",
+      "filters": "Filters (optional)",
+      "filtersHint": "Paste a list link with the filters you want, e.g. only critical or KEV. With no watchlist and no filters, it alerts on every new threat.",
+      "sendTo": "Send to",
+      "alsoFollows": "Also alert on changes to threats I follow",
+      "createRule": "Create rule",
+      "needChannel": "Add a channel first.",
+      "history": "Latest alerts",
+      "status": {
+        "pending": "pending",
+        "sent": "sent",
+        "failed": "failed"
+      },
+      "noHistory": "No alerts yet."
+    }
   }
 }

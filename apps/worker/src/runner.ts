@@ -132,7 +132,7 @@ export async function runSource(deps: RunnerDeps, connector: SourceConnector, tr
       if (touched.size) {
         const { events: evs } = await rescorePending(prisma, metas, { ids: [...touched], limit: touched.size });
         for (const e of evs) {
-          await events.publish({ type: e.kind === "kev" ? "threat.kev" : "threat.new", threatId: e.threatId, slug: e.slug, title: e.title, at: new Date().toISOString() });
+          await events.publish({ type: `threat.${e.kind}`, threatId: e.threatId, slug: e.slug, title: e.title, at: new Date().toISOString() });
         }
       }
       if (page.cursor) {

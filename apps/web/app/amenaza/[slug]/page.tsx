@@ -3,6 +3,9 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { checkVersion, cweName, defang, markdownToPlain, owaspCategoryName, owaspForCwe, type VersionRange } from "@threatpulse/core";
+import { toggleFollow } from "@/app/mis/actions";
+import { currentUser } from "@/lib/session";
+import { prisma } from "@/lib/db";
 import { ConfidenceBadge, PriorityBadge, SeverityBadge, Tag } from "@/components/badges";
 import { ScoreExplain } from "@/components/score-explain";
 import { isEarlySignal, priorityBreakdown, readSteps } from "@/lib/explain";
@@ -52,7 +55,8 @@ export default async function ThreatPage({ params, searchParams }: { params: Par
   if (redirectTo) permanentRedirect(`/amenaza/${redirectTo}`);
   if (!t) notFound();
 
-  const [tr, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const [tr, locale, user] = await Promise.all([getTranslations(), getLocale(), currentUser()]);
+  const following = user ? Boolean(await prisma.follow.findUnique({ where: { userId_threatId: { userId: user.id, threatId: t.id } } })) : false;
   const sourceName = new Map(t.reports.map((r) => [r.sourceId, r.source.name]));
   const cvss = t.cvss31Score != null ? { v: "3.1", score: t.cvss31Score, vector: t.cvss31Vector } : t.cvss40Score != null ? { v: "4.0", score: t.cvss40Score, vector: t.cvss40Vector } : null;
 
@@ -106,6 +110,15 @@ export default async function ThreatPage({ params, searchParams }: { params: Par
               {f === "md" ? "Markdown" : f === "stix" ? "STIX 2.1" : f.toUpperCase()}
             </a>
           ))}
+          {user && (
+            <form action={toggleFollow} className="ml-2">
+              <input type="hidden" name="threatId" value={t.id} />
+              <input type="hidden" name="back" value={`/amenaza/${t.slug}`} />
+              <button data-testid="follow" aria-pressed={following} className="rounded border border-zinc-300 px-2 py-0.5 hover:bg-zinc-100 aria-pressed:bg-zinc-900 aria-pressed:text-white dark:border-zinc-700 dark:hover:bg-zinc-900 dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-900">
+                {following ? tr("mine.following.unfollow") : tr("mine.following.follow")}
+              </button>
+            </form>
+          )}
         </nav>
       </header>
 

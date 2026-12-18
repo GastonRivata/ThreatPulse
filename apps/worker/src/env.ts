@@ -14,6 +14,8 @@ const schema = z.object({
   SOURCES_DISABLED: z.string().default(""),
   LOG_LEVEL: z.enum(["trace", "debug", "info", "warn", "error"]).default("info"),
   OSV_INCLUDE_MAL: z.string().optional(),
+  /** URL pública de la web, para los enlaces de las alertas. */
+  SITE_URL: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.string().url().default("http://localhost:3000")),
 });
 
 export type Env = z.infer<typeof schema>;

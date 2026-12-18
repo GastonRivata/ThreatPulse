@@ -167,47 +167,47 @@ model PlatformEvent {
 }
 
 model Threat {
-  id               String          @id @default(uuid()) @db.Uuid
-  slug             String          @unique
-  type             ThreatType
-  title            String
-  summaryPlain     String?         @map("summary_plain")
-  summaryTechnical String?         @map("summary_technical")
-  severity         Severity        @default(unknown)
-  cvss31Score      Float?          @map("cvss31_score")
-  cvss31Vector     String?         @map("cvss31_vector")
-  cvss40Score      Float?          @map("cvss40_score")
-  cvss40Vector     String?         @map("cvss40_vector")
-  attackVector     String?         @map("attack_vector")
-  privilegesRequired String?       @map("privileges_required")
-  userInteraction  String?         @map("user_interaction")
-  epssScore        Float?          @map("epss_score")
-  epssPercentile   Float?          @map("epss_percentile")
-  epssDate         DateTime?       @map("epss_date") @db.Date
-  isKev            Boolean         @default(false) @map("is_kev")
-  kevAddedAt       DateTime?       @map("kev_added_at") @db.Date
-  kevDueDate       DateTime?       @map("kev_due_date") @db.Date
-  kevRansomware    Boolean         @default(false) @map("kev_ransomware")
-  kevRequiredAction String?        @map("kev_required_action")
-  hasPublicExploit Boolean         @default(false) @map("has_public_exploit")
-  hasPatch         Boolean         @default(false) @map("has_patch")
-  isRejected       Boolean         @default(false) @map("is_rejected")
-  priorityScore    Int             @default(0) @map("priority_score")
-  priorityBand     String          @default("P4") @map("priority_band")
-  priorityExplain  Json?           @map("priority_explain")
-  confidenceScore  Int             @default(0) @map("confidence_score")
-  confidenceLabel  ConfidenceLabel @default(unconfirmed) @map("confidence_label")
-  confidenceExplain Json?          @map("confidence_explain")
-  firstSeenAt      DateTime        @default(now()) @map("first_seen_at")
-  publishedAt      DateTime?       @map("published_at")
-  modifiedAt       DateTime?       @map("modified_at")
-  sourceCount      Int             @default(0) @map("source_count")
-  mergedIntoId     String?         @map("merged_into_id") @db.Uuid
-  needsRescore     Boolean         @default(true) @map("needs_rescore")
+  id                 String                   @id @default(uuid()) @db.Uuid
+  slug               String                   @unique
+  type               ThreatType
+  title              String
+  summaryPlain       String?                  @map("summary_plain")
+  summaryTechnical   String?                  @map("summary_technical")
+  severity           Severity                 @default(unknown)
+  cvss31Score        Float?                   @map("cvss31_score")
+  cvss31Vector       String?                  @map("cvss31_vector")
+  cvss40Score        Float?                   @map("cvss40_score")
+  cvss40Vector       String?                  @map("cvss40_vector")
+  attackVector       String?                  @map("attack_vector")
+  privilegesRequired String?                  @map("privileges_required")
+  userInteraction    String?                  @map("user_interaction")
+  epssScore          Float?                   @map("epss_score")
+  epssPercentile     Float?                   @map("epss_percentile")
+  epssDate           DateTime?                @map("epss_date") @db.Date
+  isKev              Boolean                  @default(false) @map("is_kev")
+  kevAddedAt         DateTime?                @map("kev_added_at") @db.Date
+  kevDueDate         DateTime?                @map("kev_due_date") @db.Date
+  kevRansomware      Boolean                  @default(false) @map("kev_ransomware")
+  kevRequiredAction  String?                  @map("kev_required_action")
+  hasPublicExploit   Boolean                  @default(false) @map("has_public_exploit")
+  hasPatch           Boolean                  @default(false) @map("has_patch")
+  isRejected         Boolean                  @default(false) @map("is_rejected")
+  priorityScore      Int                      @default(0) @map("priority_score")
+  priorityBand       String                   @default("P4") @map("priority_band")
+  priorityExplain    Json?                    @map("priority_explain")
+  confidenceScore    Int                      @default(0) @map("confidence_score")
+  confidenceLabel    ConfidenceLabel          @default(unconfirmed) @map("confidence_label")
+  confidenceExplain  Json?                    @map("confidence_explain")
+  firstSeenAt        DateTime                 @default(now()) @map("first_seen_at")
+  publishedAt        DateTime?                @map("published_at")
+  modifiedAt         DateTime?                @map("modified_at")
+  sourceCount        Int                      @default(0) @map("source_count")
+  mergedIntoId       String?                  @map("merged_into_id") @db.Uuid
+  needsRescore       Boolean                  @default(true) @map("needs_rescore")
   /// Mantenido por threat_refresh_search() (ver migración init).
-  searchVector     Unsupported("tsvector")? @map("search_vector")
-  createdAt        DateTime        @default(now()) @map("created_at")
-  updatedAt        DateTime        @updatedAt @map("updated_at")
+  searchVector       Unsupported("tsvector")? @map("search_vector")
+  createdAt          DateTime                 @default(now()) @map("created_at")
+  updatedAt          DateTime                 @updatedAt @map("updated_at")
 
   identifiers  ThreatIdentifier[]
   reports      SourceReport[]
@@ -219,6 +219,8 @@ model Threat {
   cwes         ThreatCwe[]
   techniques   ThreatTechnique[]
   tags         Tag[]
+  follows      Follow[]
+  alerts       AlertDelivery[]
 
   @@index([publishedAt(sort: Desc)])
   @@index([priorityScore(sort: Desc)])
@@ -343,12 +345,12 @@ model Ioc {
 }
 
 model TimelineEvent {
-  id             String       @id @default(uuid()) @db.Uuid
-  threatId       String       @map("threat_id") @db.Uuid
-  kind           TimelineKind
-  at             DateTime
-  sourceId       String?      @map("source_id")
-  note           String?
+  id       String       @id @default(uuid()) @db.Uuid
+  threatId String       @map("threat_id") @db.Uuid
+  kind     TimelineKind
+  at       DateTime
+  sourceId String?      @map("source_id")
+  note     String?
 
   threat Threat @relation(fields: [threatId], references: [id], onDelete: Cascade)
 
@@ -437,4 +439,184 @@ model EpssScore {
 
   @@index([score(sort: Desc)])
   @@map("epss_score")
+}
+
+// ---------- Fase 5: usuarios, watchlists y alertas ----------
+
+model User {
+  id          String    @id @default(uuid()) @db.Uuid
+  email       String    @unique
+  createdAt   DateTime  @default(now()) @map("created_at")
+  lastLoginAt DateTime? @map("last_login_at")
+
+  follows    Follow[]
+  views      SavedView[]
+  watchlists Watchlist[]
+  channels   AlertChannel[]
+  rules      AlertRule[]
+
+  @@map("app_user")
+}
+
+/// Amenazas que el usuario sigue: avisa cuando cambian (KEV, exploit, parche, prioridad).
+model Follow {
+  userId    String   @map("user_id") @db.Uuid
+  threatId  String   @map("threat_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  threat Threat @relation(fields: [threatId], references: [id], onDelete: Cascade)
+
+  @@id([userId, threatId])
+  @@map("follow")
+}
+
+/// "Mis vistas": búsquedas guardadas (la query string canónica del listado).
+model SavedView {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String
+  query     String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@map("saved_view")
+}
+
+model Watchlist {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String
+  /// Archivo del que salió (package.json, requirements.txt, pom.xml, go.mod) o "manual".
+  origin    String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items WatchlistItem[]
+  rules AlertRule[]
+
+  @@unique([userId, name])
+  @@map("watchlist")
+}
+
+model WatchlistItem {
+  id          String  @id @default(uuid()) @db.Uuid
+  watchlistId String  @map("watchlist_id") @db.Uuid
+  ecosystem   String
+  packageName String  @map("package_name")
+  /// Versión exacta en uso; null si el manifiesto solo da un rango.
+  version     String?
+  /// Rango tal como figura en el manifiesto (^1.2.3, >=2,<3…), para mostrarlo.
+  spec        String?
+
+  watchlist Watchlist @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+
+  @@unique([watchlistId, ecosystem, packageName])
+  @@index([ecosystem, packageName])
+  @@map("watchlist_item")
+}
+
+enum AlertChannelKind {
+  email
+  telegram
+  slack
+  discord
+  webhook
+}
+
+/// Destino de alertas. La configuración (tokens, URLs) se guarda cifrada con AES-256-GCM.
+model AlertChannel {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  name      String
+  kind      AlertChannelKind
+  configEnc String           @map("config_enc")
+  /// Dato no secreto para mostrar (email enmascarado, host del webhook).
+  label     String
+  enabled   Boolean          @default(true)
+  createdAt DateTime         @default(now()) @map("created_at")
+  lastOkAt  DateTime?        @map("last_ok_at")
+  lastError String?          @map("last_error")
+
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rules      AlertRuleChannel[]
+  deliveries AlertDelivery[]
+
+  @@map("alert_channel")
+}
+
+/// Qué dispara una alerta: filtros del listado, una watchlist o las amenazas seguidas.
+model AlertRule {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  name        String
+  enabled     Boolean  @default(true)
+  /// Query string canónica de filtros (la misma del listado). Vacía = sin filtro adicional.
+  filters     String   @default("")
+  watchlistId String?  @map("watchlist_id") @db.Uuid
+  /// También avisa de cambios en amenazas seguidas.
+  follows     Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  watchlist Watchlist?         @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  channels  AlertRuleChannel[]
+  matches   AlertDelivery[]
+
+  @@map("alert_rule")
+}
+
+model AlertRuleChannel {
+  ruleId    String @map("rule_id") @db.Uuid
+  channelId String @map("channel_id") @db.Uuid
+
+  rule    AlertRule    @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  channel AlertChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@id([ruleId, channelId])
+  @@map("alert_rule_channel")
+}
+
+enum AlertStatus {
+  pending
+  sent
+  failed
+}
+
+/// Una amenaza que cumplió una regla, para un canal. Única por (regla, canal, amenaza, motivo): nunca se repite.
+model AlertDelivery {
+  id        String      @id @default(uuid()) @db.Uuid
+  ruleId    String      @map("rule_id") @db.Uuid
+  channelId String      @map("channel_id") @db.Uuid
+  threatId  String      @map("threat_id") @db.Uuid
+  /// new | kev | watchlist | follow_kev | follow_exploit | follow_patch
+  reason    String
+  /// Detalle para el mensaje (paquete y versión de la watchlist, versión corregida).
+  detail    Json?
+  status    AlertStatus @default(pending)
+  attempts  Int         @default(0)
+  nextTryAt DateTime    @default(now()) @map("next_try_at")
+  sentAt    DateTime?   @map("sent_at")
+  error     String?
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  rule    AlertRule    @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  channel AlertChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  threat  Threat       @relation(fields: [threatId], references: [id], onDelete: Cascade)
+
+  @@unique([ruleId, channelId, threatId, reason])
+  @@index([status, nextTryAt])
+  @@map("alert_delivery")
+}
+
+/// Hasta qué evento procesó el evaluador de alertas.
+model WorkerCursor {
+  name      String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("worker_cursor")
 }

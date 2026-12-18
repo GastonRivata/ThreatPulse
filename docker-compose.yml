@@ -1,5 +1,5 @@
 # ThreatPulse: docker compose up
-# Levanta postgres, redis, aplica migraciones y arranca la web (http://localhost:3000) y el worker.
+# Levanta postgres, redis y mailpit, aplica migraciones y arranca la web (http://localhost:3000) y el worker.
 name: threatpulse
 
 services:
@@ -30,6 +30,13 @@ services:
       retries: 20
     restart: unless-stopped
 
+  # Recibe los emails de las alertas en desarrollo: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+    restart: unless-stopped
+
   migrate:
     build: { context: ., target: migrate }
     env_file: .env
@@ -45,9 +52,11 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-threatpulse}:${POSTGRES_PASSWORD:-threatpulse}@postgres:5432/${POSTGRES_DB:-threatpulse}
       REDIS_URL: redis://redis:6379
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
+      mailpit: { condition: service_started }
     restart: unless-stopped
 
   web:

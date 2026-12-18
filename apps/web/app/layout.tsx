@@ -4,6 +4,8 @@ import { cookies, headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { isTheme, LOCALES, THEMES } from "@/i18n/config";
+import { signOut } from "@/auth";
+import { currentUser } from "@/lib/session";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [locale, t, cookieStore, h] = await Promise.all([getLocale(), getTranslations(), cookies(), headers()]);
+  const [locale, t, cookieStore, h, user] = await Promise.all([getLocale(), getTranslations(), cookies(), headers(), currentUser()]);
   const themeCookie = cookieStore.get("theme")?.value;
   const theme = isTheme(themeCookie) ? themeCookie : "system";
   const back = h.get("x-url") ?? "/";
@@ -31,6 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/" className="text-sm text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">{t("nav.threats")}</Link>
                 <Link href="/panel" className="text-sm text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">{t("nav.dashboard")}</Link>
                 <Link href="/fuentes" className="text-sm text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">{t("nav.sources")}</Link>
+                {user && <Link href="/mis" className="text-sm text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">{t("nav.mine")}</Link>}
               </nav>
               <form method="post" action="/api/prefs" className="ml-auto flex flex-wrap items-center gap-3 text-xs">
                 <input type="hidden" name="back" value={back} />
@@ -53,6 +56,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   ))}
                 </fieldset>
               </form>
+              {user ? (
+                <form action={async () => { "use server"; await signOut({ redirectTo: "/" }); }}>
+                  <button type="submit" className="text-xs underline-offset-2 hover:underline" title={user.email}>{t("auth.logout")}</button>
+                </form>
+              ) : (
+                <Link href="/ingresar" className="text-xs underline-offset-2 hover:underline">{t("auth.login")}</Link>
+              )}
             </div>
           </header>
           <main id="main" className="mx-auto max-w-7xl px-4 py-6">{children}</main>

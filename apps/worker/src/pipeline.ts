@@ -342,7 +342,7 @@ export interface RescoreEvent {
   threatId: string;
   slug: string;
   title: string;
-  kind: "new" | "kev" | "updated";
+  kind: "new" | "kev" | "exploit" | "patch";
 }
 
 /**
@@ -413,6 +413,8 @@ export async function rescoreOne(prisma: PrismaClient, metas: Map<string, Source
   });
 
   const wasKev = t.isKev;
+  const hadExploit = t.hasPublicExploit;
+  const hadPatch = t.hasPatch;
   const firstScore = t.confidenceScore === 0 && t.priorityScore === 0 && t.sourceCount === 0;
   await prisma.$transaction(async (tx) => {
     await tx.threat.update({
@@ -469,6 +471,8 @@ export async function rescoreOne(prisma: PrismaClient, metas: Map<string, Source
 
   if (firstScore) return { threatId: id, slug: t.slug, title: c.title, kind: "new" };
   if (!wasKev && c.isKev) return { threatId: id, slug: t.slug, title: c.title, kind: "kev" };
+  if (!hadExploit && c.hasPublicExploit) return { threatId: id, slug: t.slug, title: c.title, kind: "exploit" };
+  if (!hadPatch && c.hasPatch) return { threatId: id, slug: t.slug, title: c.title, kind: "patch" };
   return null;
 }
 
