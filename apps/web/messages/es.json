@@ -24,7 +24,8 @@
   },
   "footer": {
     "nvd": "This product uses the NVD API but is not endorsed or certified by the NVD.",
-    "epss": "EPSS: FIRST.org (https://www.first.org/epss). Datos de CISA KEV, CVE.org, GitHub Advisory Database y OSV.dev."
+    "epss": "EPSS: FIRST.org (https://www.first.org/epss). Datos de CISA KEV, CVE.org, GitHub Advisory Database y OSV.dev.",
+    "api": "API y feeds"
   },
   "severity": {
     "critical": "Crítica",
@@ -128,7 +129,9 @@
       "sources": "Fuentes",
       "published": "Publicada"
     },
-    "caption": "Amenazas que coinciden con los filtros"
+    "caption": "Amenazas que coinciden con los filtros",
+    "feed": "RSS de esta búsqueda",
+    "api": "JSON (API)"
   },
   "filters": {
     "title": "Filtros",
@@ -327,7 +330,11 @@
       "sector": "Sector",
       "region": "Región",
       "topic": "Tema"
-    }
+    },
+    "aiSummary": "Resumen",
+    "aiLabel": "Generado con IA ({model}, {date}) a partir de los datos de las fuentes. Puede tener errores: verificá con las fuentes antes de actuar.",
+    "aiSteps": "Pasos sugeridos",
+    "aiStepsLabel": "Sugeridos con IA a partir de los datos de las fuentes. Verificalos antes de aplicarlos."
   },
   "sources": {
     "title": "Estado de fuentes",
@@ -429,7 +436,8 @@
         "channel_created": "Canal creado. Probalo con el botón \"Probar\".",
         "test_sent": "Mensaje de prueba enviado.",
         "rule_created": "Regla creada. Si usa una watchlist, se revisan también las amenazas existentes.",
-        "updated": "Actualizado."
+        "updated": "Actualizado.",
+        "feed_regenerated": "Listo: el enlace anterior del feed dejó de funcionar."
       },
       "error": {
         "invalid": "Revisá los datos del formulario.",
@@ -456,7 +464,12 @@
       "name": "Nombre",
       "namePlaceholder": "Nombre de la vista",
       "query": "Enlace o filtros del listado",
-      "save": "Guardar vista"
+      "save": "Guardar vista",
+      "feeds": "Feed:",
+      "feedRss": "Enlace RSS de {name}",
+      "feedAtom": "Enlace Atom de {name}",
+      "regenerate": "Regenerar enlace",
+      "feedsHint": "Cada vista tiene su feed RSS y Atom para tu lector. El enlace es secreto (no pide contraseña): si lo compartiste por error, regeneralo."
     },
     "following": {
       "intro": "Amenazas que seguís. Con una regla que incluya \"amenazas que sigo\", te avisamos si pasan a KEV, aparece un exploit o sale una corrección.",
@@ -547,5 +560,32 @@
       },
       "noHistory": "Todavía no hubo alertas."
     }
+  },
+  "dev": {
+    "title": "API y feeds",
+    "intro": "ThreatPulse tiene una API REST pública de solo lectura y feeds RSS/Atom. No hace falta registrarse ni usar una clave: el límite es de {limit} pedidos por minuto por IP.",
+    "spec": "Especificación OpenAPI 3.1 (para Postman, Insomnia o generar un cliente):",
+    "endpoints": "Rutas",
+    "epList": "Listado con los mismos filtros que la web, de a {def} por página (máximo {max}), con paginación por cursor.",
+    "epDetail": "Ficha completa: puntajes con su explicación, productos y versiones afectadas, remediaciones, referencias, IoCs y fuentes.",
+    "epSources": "Fuentes, su nivel de confianza y su estado.",
+    "epFeeds": "Las amenazas más recientes con cualquier combinación de filtros, para un lector de feeds.",
+    "examples": "Ejemplos",
+    "exList": "Amenazas de PyPI explotadas activamente con CVSS de 7 o más:",
+    "exPage": "Página siguiente: repetí el pedido con el next_cursor de la respuesta (o seguí next_url) hasta que has_more sea false.",
+    "exSync": "Sincronizar solo lo que cambió desde una fecha:",
+    "exDetail": "Una ficha:",
+    "iocNote": "Los IoCs vienen en dos formas: value_defanged (desactivado, para mostrar) y value (sin tocar, para herramientas). No los abras en un navegador.",
+    "limits": "Límites y errores",
+    "limitsText": "Cada respuesta trae X-RateLimit-Limit, X-RateLimit-Remaining y X-RateLimit-Reset. Si pasás de {limit} pedidos por minuto, la respuesta es 429 con Retry-After. Los errores devuelven un objeto error con code, message y details; un parámetro inválido o desconocido da 400 y se lista en details.",
+    "filters": "Filtros",
+    "filtersText": "Los mismos de la web: podés armar la búsqueda en el listado y copiar los parámetros de la URL. Los que aceptan varios valores van separados por coma.",
+    "feeds": "Feeds RSS y Atom",
+    "feedsText": "Agregá cualquier búsqueda a tu lector. Cada entrada trae un resumen breve, la severidad, la prioridad y el enlace a la ficha. El listado tiene un enlace \"RSS de esta búsqueda\".",
+    "feedsViews": "Si ingresaste, cada vista guardada tiene su propio feed privado en Mi espacio → Mis vistas.",
+    "ai": "Resúmenes con IA",
+    "aiText": "Cuando está activada, ThreatPulse genera con Claude un resumen en español y pasos sugeridos para las amenazas más prioritarias. Siempre se marcan como generados con IA (campo ai_summary y remediaciones con origin = \"ai\") y pueden tener errores: verificá con las fuentes.",
+    "terms": "Atribución",
+    "termsText": "Los datos vienen de fuentes externas (NVD, CISA KEV, FIRST EPSS, GitHub Advisory Database, OSV.dev y otras), cada una con sus términos. This product uses the NVD API but is not endorsed or certified by the NVD. EPSS: FIRST.org."
   }
 }

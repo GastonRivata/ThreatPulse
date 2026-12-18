@@ -25,6 +25,7 @@ const config: NextConfig = {
       // La CSP de las páginas la arma proxy.ts con un nonce por request.
       { source: "/:path*", headers: securityHeaders },
       { source: "/api/:path*", headers: [{ key: "Content-Security-Policy", value: API_CSP }] },
+      { source: "/feeds/:path*", headers: [{ key: "Content-Security-Policy", value: API_CSP }] },
     ];
   },
 };

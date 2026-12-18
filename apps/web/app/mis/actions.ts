@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { ManifestError, parseFilters, parseManifest, serializeFilters } from "@threatpulse/core";
+import { ManifestError, parseManifest } from "@threatpulse/core";
 import {
   buildMessage, CHANNEL_KINDS, channelConfigSchemas, channelLabel, decryptJson, encryptJson, sendToChannel,
   type ChannelConfig, type ChannelKind,
@@ -12,6 +12,7 @@ import { prisma } from "@/lib/db";
 import { safeBackPath } from "@/lib/safe-path";
 import { requireUser } from "@/lib/session";
 import { siteUrl } from "@/lib/site";
+import { canonicalQuery } from "@/lib/views";
 
 const name = z.string().trim().min(1).max(80);
 const uuid = z.string().uuid();
@@ -20,21 +21,6 @@ const done = (path: string, params: Record<string, string>): never => {
   revalidatePath(path);
   redirect(`${path}?${new URLSearchParams(params)}`);
 };
-
-/** Convierte un enlace del listado o una query string en filtros canónicos. */
-function canonicalQuery(input: string): string {
-  const raw = input.trim();
-  if (!raw) return "";
-  let qs = raw;
-  try {
-    qs = new URL(raw, "http://x").search;
-  } catch {
-    /* ya es una query string */
-  }
-  const { filters } = parseFilters(Object.fromEntries(new URLSearchParams(qs.replace(/^\?/, ""))));
-  const { page: _p, sort: _s, ...rest } = filters;
-  return serializeFilters(rest);
-}
 
 async function emit(type: string, payload: Record<string, string>) {
   await prisma.platformEvent.create({ data: { type, payload: { ...payload, at: new Date().toISOString() } } });
@@ -56,6 +42,17 @@ export async function deleteView(formData: FormData) {
   const id = uuid.safeParse(formData.get("id"));
   if (id.success) await prisma.savedView.deleteMany({ where: { id: id.data, userId: user.id } });
   done("/mis/vistas", { ok: "deleted" });
+}
+
+/** Genera un enlace de feed nuevo para la vista: el anterior deja de funcionar. */
+export async function regenerateFeedToken(formData: FormData) {
+  const user = await requireUser();
+  const id = uuid.safeParse(formData.get("id"));
+  if (id.success) {
+    await prisma.$executeRaw`UPDATE saved_view SET feed_token = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
+      WHERE id = ${id.data}::uuid AND user_id = ${user.id}::uuid`;
+  }
+  done("/mis/vistas", { ok: "feed_regenerated" });
 }
 
 // ---------- Seguir ----------

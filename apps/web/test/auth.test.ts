@@ -23,7 +23,7 @@ describe("límite de intentos", () => {
     const t0 = 1_000_000;
     for (let i = 0; i < 5; i++) expect(rateLimit("login:1.2.3.4", 5, 60_000, t0).ok).toBe(true);
     const blocked = rateLimit("login:1.2.3.4", 5, 60_000, t0 + 1000);
-    expect(blocked).toEqual({ ok: false, retryAfterS: 59 });
+    expect(blocked).toEqual({ ok: false, retryAfterS: 59, remaining: 0 });
     expect(rateLimit("login:5.6.7.8", 5, 60_000, t0).ok).toBe(true);
     expect(rateLimit("login:1.2.3.4", 5, 60_000, t0 + 60_000).ok).toBe(true);
   });
@@ -36,8 +36,11 @@ describe("límite de intentos", () => {
     }
   });
 
-  it("toma la primera IP de X-Forwarded-For", () => {
-    expect(clientIp(new Headers({ "x-forwarded-for": "203.0.113.9, 10.0.0.1" }))).toBe("203.0.113.9");
+  it("toma la IP que agregó el proxy de confianza, no la que manda el cliente", () => {
+    const h = new Headers({ "x-forwarded-for": "6.6.6.6, 203.0.113.9" });
+    expect(clientIp(h, 1)).toBe("203.0.113.9");
+    expect(clientIp(h, 2)).toBe("6.6.6.6");
+    expect(clientIp(new Headers({ "x-forwarded-for": "203.0.113.9" }), 3)).toBe("203.0.113.9");
     expect(clientIp(new Headers())).toBe("local");
   });
 });

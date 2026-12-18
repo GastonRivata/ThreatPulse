@@ -13,9 +13,11 @@
     "seed:e2e": "tsx test/e2e-seed.ts",
     "job:e2e": "tsx test/e2e-job.ts",
     "dedup": "tsx src/dedup-cli.ts",
-    "alerts": "tsx src/alerts-cli.ts"
+    "alerts": "tsx src/alerts-cli.ts",
+    "ai": "tsx src/ai-cli.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "@threatpulse/connectors": "workspace:*",
     "@threatpulse/core": "workspace:*",
     "@threatpulse/db": "workspace:*",
@@ -26,8 +28,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "pino-pretty": "^13.1.2",
     "tsx": "^4.23.16",
-    "vitest": "^3.2.7",
-    "pino-pretty": "^13.1.2"
+    "vitest": "^3.2.7"
   }
 }

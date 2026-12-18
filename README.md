@@ -118,6 +118,48 @@ las alertas se evalúan y envían con:
 pnpm --filter @threatpulse/worker alerts
 ```
 
+## API pública y feeds
+
+API REST de solo lectura en `/api/v1`, sin autenticación, con 60 pedidos por minuto por IP (`API_RATE_LIMIT`).
+La documentación está en `/desarrolladores` y la especificación OpenAPI 3.1 en `/api/v1/openapi.json`.
+
+```bash
+curl "http://localhost:3000/api/v1/amenazas?eco=PyPI&kev=yes&cvssMin=7&limit=20"   # mismos filtros que la web
+curl "http://localhost:3000/api/v1/amenazas?…&cursor=<next_cursor>"                 # página siguiente
+curl "http://localhost:3000/api/v1/amenazas?sort=updated&updated_since=2026-12-01T00:00:00Z"
+curl "http://localhost:3000/api/v1/amenazas/cve-2021-44228"                         # ficha completa
+curl "http://localhost:3000/api/v1/fuentes"
+```
+
+- Paginación por cursor: seguí `pagination.next_cursor` (o `next_url`) hasta que `has_more` sea `false`.
+- Un parámetro inválido o desconocido da 400 con el detalle; pasado el límite, 429 con `Retry-After`.
+- Los IoCs vienen desactivados en `value_defanged` y sin tocar en `value` (para herramientas).
+- Detrás de un proxy inverso, `TRUST_PROXY_HOPS` dice cuántos hay, para tomar la IP real de `X-Forwarded-For`.
+
+Feeds RSS 2.0 y Atom con cualquier combinación de filtros: `/feeds/rss.xml?kev=yes&sev=critical` o
+`/feeds/atom.xml?eco=npm` (el listado tiene el enlace "RSS de esta búsqueda"). Cada vista guardada tiene además
+su feed privado en Mi espacio → Mis vistas, con un enlace secreto que se puede regenerar.
+
+## Resúmenes con IA (opcional)
+
+Con `ANTHROPIC_API_KEY` en `.env`, el worker usa la API de Claude (`AI_MODEL`, por defecto `claude-opus-5-5`) para
+escribir un resumen en español y de 1 a 5 pasos sugeridos para las amenazas de prioridad P1 a P3 (`AI_BANDS`),
+hasta 20 por pasada cada 10 minutos (`AI_MAX_PER_RUN`). Sin clave no se llama a nada.
+
+- Todo lo generado se muestra etiquetado ("Generado con IA", con modelo y fecha), aparte de los datos de las fuentes,
+  y en la API como `ai_summary` y remediaciones con `origin: "ai"`.
+- El texto de las fuentes se le pasa al modelo como datos, no como instrucciones; lo que vuelve se valida con un
+  esquema, se acota y se le desactivan URLs, dominios e IPs.
+- Solo se vuelve a generar si cambian los datos que se le pasan al modelo, así que cada amenaza cuesta una llamada
+  hasta que cambie. `AI_ENABLED=0` apaga la generación y oculta los resúmenes en la web.
+- Si el modelo declina, la API reintenta con otro dentro del mismo pedido (fallback del lado del servidor).
+
+Sin Docker ni Redis, una pasada a mano:
+
+```bash
+pnpm --filter @threatpulse/worker ai
+```
+
 ## Fuentes
 
 | Nivel | Fuentes | Cómo se leen |

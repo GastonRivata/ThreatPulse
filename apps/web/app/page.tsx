@@ -31,6 +31,8 @@ export default async function ThreatsPage({ searchParams }: { searchParams: SP }
   // URL canónica: sin campos vacíos del formulario y en orden estable, para compartirla.
   const current = new URL(((await headers()).get("x-url") ?? "/"), "http://x").search.replace(/^\?/, "");
   const canonical = serializeFilters(f);
+  // Para el feed y la API: los mismos filtros, sin el número de página.
+  const noPage = serializeFilters({ ...f, page: undefined });
   if (!invalid.length && current !== canonical) redirect(href(f));
 
   const [t, locale, user] = await Promise.all([getTranslations(), getLocale(), currentUser()]);
@@ -122,12 +124,18 @@ export default async function ThreatsPage({ searchParams }: { searchParams: SP }
             <p aria-live="polite" data-testid="result-count"><strong>{t("list.results", { count: result.total })}</strong></p>
             <NewThreatsBanner />
             {active > 0 && <p className="text-xs text-zinc-600 dark:text-zinc-400">{t("list.copyLink")}</p>}
+            <p className="flex gap-2 text-xs">
+              <a href={`/feeds/rss.xml${noPage ? `?${noPage}` : ""}`} type="application/rss+xml" className="underline" data-testid="feed-link">{t("list.feed")}</a>
+              <a href={`/api/v1/amenazas${noPage ? `?${noPage}` : ""}`} type="application/json" className="underline">{t("list.api")}</a>
+            </p>
             {user && active > 0 && (
-              <form action={saveView} className="flex items-center gap-1 text-xs">
-                <input type="hidden" name="query" value={canonical} />
-                <input name="name" required maxLength={80} placeholder={t("mine.views.namePlaceholder")} aria-label={t("mine.views.name")} className="w-40 rounded border border-zinc-300 bg-white px-2 py-1 dark:border-zinc-700 dark:bg-zinc-900" />
-                <button className="rounded border border-zinc-300 px-2 py-1 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900">{t("mine.views.save")}</button>
-              </form>
+              // Va dentro del formulario de filtros, que no puede contener otro <form>: los campos apuntan
+              // con el atributo form al formulario "save-view", que está fuera.
+              <div className="flex items-center gap-1 text-xs">
+                <input form="save-view" type="hidden" name="query" value={canonical} />
+                <input form="save-view" name="name" required maxLength={80} placeholder={t("mine.views.namePlaceholder")} aria-label={t("mine.views.name")} className="w-40 rounded border border-zinc-300 bg-white px-2 py-1 dark:border-zinc-700 dark:bg-zinc-900" />
+                <button form="save-view" className="rounded border border-zinc-300 px-2 py-1 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900">{t("mine.views.save")}</button>
+              </div>
             )}
           </div>
 
@@ -197,6 +205,7 @@ export default async function ThreatsPage({ searchParams }: { searchParams: SP }
           )}
         </div>
       </form>
+      {user && active > 0 && <form id="save-view" action={saveView} className="hidden" />}
     </div>
   );
 }
