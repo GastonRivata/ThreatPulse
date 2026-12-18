@@ -7,7 +7,8 @@
   "nav": {
     "threats": "Amenazas",
     "sources": "Estado de fuentes",
-    "main": "Principal"
+    "main": "Principal",
+    "dashboard": "Panel"
   },
   "theme": {
     "label": "Tema",
@@ -346,6 +347,51 @@
     "rejectedCount": ", {count} rechazadas",
     "failuresInRow": "({count} seguidas)",
     "pausedUntil": "Pausada hasta {date}",
-    "caption": "Estado de cada fuente de datos"
+    "caption": "Estado de cada fuente de datos",
+    "summary": "{ok} al día · {failing} con fallas · {skipped} omitidas · {waiting} sin correr todavía",
+    "recentRuns": "Últimas corridas",
+    "runDot": "{status}, {when}"
+  },
+  "dashboard": {
+    "title": "Panel",
+    "intro": "Qué se publicó, qué se está explotando y qué tiene más chances de explotarse.",
+    "range": "Período",
+    "ranges": {
+      "24h": "últimas 24 h",
+      "7d": "últimos 7 días",
+      "30d": "últimos 30 días"
+    },
+    "kpis": "Resumen",
+    "new24h": "Nuevas en 24 h",
+    "new7d": "Nuevas en 7 días",
+    "kevRecent": "Agregadas a CISA KEV desde ayer",
+    "p1": "Prioridad P1 ({range})",
+    "charts": "Gráficos",
+    "byType": "Por tipo ({range})",
+    "bySeverity": "Por severidad ({range})",
+    "byEcosystem": "Por ecosistema de paquetes ({range})",
+    "otherEcosystems": "Otros ecosistemas",
+    "ecosystemNote": "Una amenaza puede afectar paquetes de varios ecosistemas, así que la suma puede superar el total.",
+    "threatCount": "{count, plural, one {# amenaza} other {# amenazas}}",
+    "topEpss": "Mayor probabilidad de explotación ({range})",
+    "topEpssHint": "Según EPSS de FIRST.org: probabilidad de que se explote en los próximos 30 días.",
+    "cols": {
+      "threat": "Amenaza",
+      "severity": "Severidad",
+      "percentile": "Percentil"
+    },
+    "none": "Sin datos en este período.",
+    "live": "En vivo"
+  },
+  "live": {
+    "status": {
+      "connecting": "Conectando…",
+      "live": "En vivo",
+      "offline": "Sin conexión en vivo"
+    },
+    "newCount": "{count, plural, one {Hay # amenaza nueva: mostrar} other {Hay # amenazas nuevas: mostrar}}",
+    "newBadge": "Nueva",
+    "kevBadge": "Agregada a KEV",
+    "empty": "Todavía no hay amenazas."
   }
 }

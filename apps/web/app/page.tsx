@@ -9,6 +9,7 @@ import {
 import { ConfidenceBadge, PriorityBadge, SeverityBadge, Tag } from "@/components/badges";
 import { isEarlySignal } from "@/lib/explain";
 import { FilterPanel } from "@/components/filter-panel";
+import { NewThreatsBanner } from "@/components/live";
 import { prisma } from "@/lib/db";
 import { fmtDate, fmtNumber, fmtPercent } from "@/lib/format";
 import { listThreats } from "@/lib/threats";
@@ -117,6 +118,7 @@ export default async function ThreatsPage({ searchParams }: { searchParams: SP }
 
           <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
             <p aria-live="polite" data-testid="result-count"><strong>{t("list.results", { count: result.total })}</strong></p>
+            <NewThreatsBanner />
             {active > 0 && <p className="text-xs text-zinc-600 dark:text-zinc-400">{t("list.copyLink")}</p>}
           </div>
 

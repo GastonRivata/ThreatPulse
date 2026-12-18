@@ -11,6 +11,7 @@
     "run-source": "tsx src/cli.ts",
     "test": "vitest run",
     "seed:e2e": "tsx test/e2e-seed.ts",
+    "job:e2e": "tsx test/e2e-job.ts",
     "dedup": "tsx src/dedup-cli.ts"
   },
   "dependencies": {

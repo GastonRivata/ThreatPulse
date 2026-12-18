@@ -3,7 +3,7 @@ import { getPrisma } from "@threatpulse/db";
 import { Queue, Worker } from "bullmq";
 import { Redis } from "ioredis";
 import { loadEnv } from "./env.js";
-import { redisPublisher } from "./events.js";
+import { dbPublisher, pruneEvents, type EventPublisher } from "./events.js";
 import { intervalMs } from "./interval.js";
 import { logger } from "./logger.js";
 import { rescorePending, seedCwes } from "./pipeline.js";
@@ -16,7 +16,7 @@ const prisma = getPrisma();
 const connection = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
 const publisher = new Redis(env.REDIS_URL);
 const metas = new Map(connectors.map((c) => [c.meta.id, c.meta]));
-const deps: RunnerDeps = { prisma, env, log: logger, events: redisPublisher(publisher), metas };
+const deps: RunnerDeps = { prisma, env, log: logger, events: dbPublisher(prisma, publisher), metas };
 
 const workers: Worker[] = [];
 const queues: Queue[] = [];
@@ -56,15 +56,24 @@ async function main() {
       async () => {
         let total = 0;
         for (;;) {
-          const { processed } = await rescorePending(prisma, metas, { limit: 500 });
+          const { processed, events } = await rescorePending(prisma, metas, { limit: 500 });
+          await publishRescoreEvents(deps.events, events);
           total += processed;
           if (processed === 0) break;
         }
+        await pruneEvents(prisma);
         return { total };
       },
       { connection, concurrency: 1 },
     ),
   );
+}
+
+/** Amenazas que pasaron a KEV o aparecieron por un recálculo (por ejemplo, EPSS). */
+async function publishRescoreEvents(events: EventPublisher, list: Awaited<ReturnType<typeof rescorePending>>["events"]) {
+  for (const e of list) {
+    await events.publish({ type: e.kind === "kev" ? "threat.kev" : "threat.new", threatId: e.threatId, slug: e.slug, title: e.title, at: new Date().toISOString() });
+  }
 }
 
 async function shutdown(signal: string) {

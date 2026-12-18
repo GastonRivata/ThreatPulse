@@ -45,7 +45,7 @@ describe.skipIf(!url)("fase 3 (integración)", () => {
 
   beforeAll(async () => {
     prisma = createPrismaClient(url);
-    await prisma.$executeRawUnsafe(`TRUNCATE threat, source, epss_score, dedup_candidate, cwe, ingest_run CASCADE`);
+    await prisma.$executeRawUnsafe(`TRUNCATE threat, source, epss_score, dedup_candidate, cwe, ingest_run, platform_event CASCADE`);
     await syncSources(prisma, ALL.map((m) => fakeConnector(m, [])), loadEnv({ DATABASE_URL: url }));
   });
   afterAll(async () => prisma?.$disconnect());

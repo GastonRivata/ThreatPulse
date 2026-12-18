@@ -7,7 +7,8 @@
   "nav": {
     "threats": "Threats",
     "sources": "Source status",
-    "main": "Main"
+    "main": "Main",
+    "dashboard": "Dashboard"
   },
   "theme": {
     "label": "Theme",
@@ -346,6 +347,51 @@
     "rejectedCount": ", {count} rejected",
     "failuresInRow": "({count} in a row)",
     "pausedUntil": "Paused until {date}",
-    "caption": "Status of each data source"
+    "caption": "Status of each data source",
+    "summary": "{ok} healthy · {failing} failing · {skipped} skipped · {waiting} not run yet",
+    "recentRuns": "Recent runs",
+    "runDot": "{status}, {when}"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "intro": "What was published, what is being exploited and what is most likely to be exploited.",
+    "range": "Period",
+    "ranges": {
+      "24h": "last 24 h",
+      "7d": "last 7 days",
+      "30d": "last 30 days"
+    },
+    "kpis": "Summary",
+    "new24h": "New in 24 h",
+    "new7d": "New in 7 days",
+    "kevRecent": "Added to CISA KEV since yesterday",
+    "p1": "P1 priority ({range})",
+    "charts": "Charts",
+    "byType": "By type ({range})",
+    "bySeverity": "By severity ({range})",
+    "byEcosystem": "By package ecosystem ({range})",
+    "otherEcosystems": "Other ecosystems",
+    "ecosystemNote": "A threat can affect packages in several ecosystems, so the sum can exceed the total.",
+    "threatCount": "{count, plural, one {# threat} other {# threats}}",
+    "topEpss": "Most likely to be exploited ({range})",
+    "topEpssHint": "Per FIRST.org EPSS: probability of exploitation in the next 30 days.",
+    "cols": {
+      "threat": "Threat",
+      "severity": "Severity",
+      "percentile": "Percentile"
+    },
+    "none": "No data in this period.",
+    "live": "Live"
+  },
+  "live": {
+    "status": {
+      "connecting": "Connecting…",
+      "live": "Live",
+      "offline": "Live updates unavailable"
+    },
+    "newCount": "{count, plural, one {# new threat: show} other {# new threats: show}}",
+    "newBadge": "New",
+    "kevBadge": "Added to KEV",
+    "empty": "No threats yet."
   }
 }

@@ -154,6 +154,18 @@ model IngestRun {
   @@map("ingest_run")
 }
 
+/// Eventos de la plataforma (amenaza nueva, agregada a KEV, corrida de fuente). La web los reenvía por SSE;
+/// quedan guardados para que un cliente que se reconecta reciba lo que se perdió (Last-Event-ID).
+model PlatformEvent {
+  id        BigInt   @id @default(autoincrement())
+  type      String
+  payload   Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("platform_event")
+}
+
 model Threat {
   id               String          @id @default(uuid()) @db.Uuid
   slug             String          @unique

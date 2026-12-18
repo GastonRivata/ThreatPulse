@@ -26,7 +26,7 @@ describe.skipIf(!url)("pipeline (integración)", () => {
 
   beforeAll(async () => {
     prisma = createPrismaClient(url);
-    await prisma.$executeRawUnsafe(`TRUNCATE threat, source, epss_score, dedup_candidate, cwe CASCADE`);
+    await prisma.$executeRawUnsafe(`TRUNCATE threat, source, epss_score, dedup_candidate, cwe, platform_event CASCADE`);
     for (const m of metas.values()) {
       await prisma.source.create({ data: { id: m.id, name: m.name, homepage: m.homepage, kind: m.kind, tier: m.tier, baseTrust: m.baseTrust, every: m.every } });
     }

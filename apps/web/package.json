@@ -14,6 +14,7 @@
   "dependencies": {
     "@threatpulse/core": "workspace:*",
     "@threatpulse/db": "workspace:*",
+    "ioredis": "^5.11.1",
     "next": "16.5.3",
     "next-intl": "^4.17.4",
     "react": "^19.3.1",
