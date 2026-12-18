@@ -49,7 +49,7 @@ const CASES: Case[] = [
 ];
 
 const prisma = createPrismaClient(url);
-await prisma.$executeRawUnsafe(`TRUNCATE threat, source, epss_score, dedup_candidate, cwe, platform_event, ingest_run CASCADE`);
+await prisma.$executeRawUnsafe(`TRUNCATE threat, source, epss_score, dedup_candidate, cwe, platform_event, ingest_run, app_user, worker_cursor CASCADE`);
 for (const m of metas.values()) {
   await prisma.source.create({ data: { id: m.id, name: m.name, homepage: m.homepage, kind: m.kind, tier: m.tier, baseTrust: m.baseTrust, every: m.every, lastSuccessAt: new Date() } });
 }

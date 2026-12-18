@@ -18,7 +18,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   // No generar AGENTS.md en desarrollo.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  // Las watchlists aceptan manifiestos de hasta 2 MB.
+  experimental: { agentUpgrade: false, serverActions: { bodySizeLimit: "3mb" } },
   async headers() {
     return [
       // La CSP de las páginas la arma proxy.ts con un nonce por request.

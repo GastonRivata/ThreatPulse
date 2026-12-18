@@ -51,7 +51,9 @@ TEST_DATABASE_URL=postgresql://…/threatpulse_test pnpm --filter @threatpulse/w
 Los tests de integración y e2e **borran** la base de `TEST_DATABASE_URL` (su nombre tiene que incluir "test").
 Los e2e cargan datos de prueba, compilan la web en modo producción (para probar la CSP real) y recorren
 el criterio "Python + PyPI + explotada + CVSS ≥ 7". Con `E2E_DEV=1` usan el servidor de desarrollo, y con
-`PW_CHANNEL=chromium` el Chromium de Playwright en lugar de Chrome.
+`PW_CHANNEL=chromium` el Chromium de Playwright en lugar de Chrome (o `PW_EXECUTABLE=/ruta/a/chrome` para uno ya
+instalado). El criterio de alertas (`e2e/usuarios.spec.ts`) necesita Mailpit (`docker compose up -d mailpit`);
+si no está corriendo, ese test se saltea.
 
 ## Búsqueda y filtros
 
@@ -82,6 +84,38 @@ Para verlo en acción sin Docker, dejá la web abierta en `/panel` y corré una 
 
 ```bash
 pnpm --filter @threatpulse/worker run-source osv cve-org
+```
+
+## Usuarios, watchlists y alertas
+
+Hay un solo usuario administrador, definido por variables de entorno (nunca en el código ni en la base):
+
+```bash
+pnpm --filter @threatpulse/web hash-password     # pide la contraseña sin mostrarla e imprime el hash
+```
+
+En `.env`: `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` (el hash de arriba) y `AUTH_SECRET` (`openssl rand -base64 32`;
+también cifra la configuración de los canales en la base). El login permite 5 intentos fallidos cada 15 minutos
+por IP y la sesión dura 8 horas.
+
+En **Mi espacio** (`/mis`):
+
+- **Mis vistas**: búsquedas guardadas del listado (botón "Guardar vista" con filtros activos).
+- **Siguiendo**: amenazas que seguís desde su ficha; avisa si pasan a KEV, aparece un exploit o sale el parche.
+- **Watchlists**: subí o pegá `package.json`, `package-lock.json`, `requirements.txt`, `pom.xml` o `go.mod`
+  (hasta 2 MB y 3000 paquetes). Se cruzan con los rangos afectados: "Afectada" si tu versión cae en el rango,
+  "Revisar" si no fijaste versión. Solo se leen nombres y versiones; no se ejecuta nada.
+- **Alertas**: canales (email, Telegram, Slack, Discord o webhook genérico firmado con HMAC en
+  `x-threatpulse-signature`) y reglas que combinan filtros del listado, una watchlist y lo que seguís.
+  El worker revisa cada 30 segundos, agrupa hasta 25 amenazas por mensaje, no repite avisos y reintenta
+  (1 min, 5 min, 30 min, 2 h) si un canal falla. Los webhooks no pueden apuntar a IPs privadas.
+
+Para el email, `SMTP_URL` (por ejemplo `smtps://usuario:clave@smtp.proveedor.com:465`) y `MAIL_FROM`. En desarrollo,
+`docker compose up -d mailpit` atrapa los correos y los muestra en http://localhost:8025. Sin Docker ni Redis,
+las alertas se evalúan y envían con:
+
+```bash
+pnpm --filter @threatpulse/worker alerts
 ```
 
 ## Fuentes

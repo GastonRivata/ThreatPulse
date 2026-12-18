@@ -12,7 +12,9 @@ export const EVENTS_CHANNEL = "threatpulse:events";
 export const EVENTS_KEEP_DAYS = 7;
 
 export type PlatformEvent =
-  | { type: "threat.new" | "threat.kev"; threatId: string; slug: string; title: string; at: string }
+  | { type: "threat.new" | "threat.kev" | "threat.exploit" | "threat.patch"; threatId: string; slug: string; title: string; at: string }
+  | { type: "watchlist.updated"; watchlistId: string; at: string }
+  | { type: "rule.created"; ruleId: string; at: string }
   | { type: "source.run"; sourceId: string; status: string; created: number; updated: number; at: string };
 
 export interface EventPublisher {

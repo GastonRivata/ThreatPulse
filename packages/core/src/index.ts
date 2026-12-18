@@ -10,3 +10,4 @@ export * from "./filters.js";
 export * from "./owasp.js";
 export * from "./versions.js";
 export * from "./iocs.js";
+export * from "./manifests.js";

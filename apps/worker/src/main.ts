@@ -4,6 +4,7 @@ import { Queue, Worker } from "bullmq";
 import { Redis } from "ioredis";
 import { loadEnv } from "./env.js";
 import { dbPublisher, pruneEvents, type EventPublisher } from "./events.js";
+import { evaluateAlerts, sendAlerts } from "./alerts.js";
 import { intervalMs } from "./interval.js";
 import { logger } from "./logger.js";
 import { rescorePending, seedCwes } from "./pipeline.js";
@@ -46,6 +47,8 @@ async function main() {
     workers.push(worker);
   }
 
+  await scheduleAlerts();
+
   // Recalcula las amenazas marcadas por cambios de EPSS u otras fuentes.
   const rescoreQueue = new Queue("rescore", { connection, defaultJobOptions: { removeOnComplete: 20, removeOnFail: 50 } });
   queues.push(rescoreQueue);
@@ -72,8 +75,26 @@ async function main() {
 /** Amenazas que pasaron a KEV o aparecieron por un recálculo (por ejemplo, EPSS). */
 async function publishRescoreEvents(events: EventPublisher, list: Awaited<ReturnType<typeof rescorePending>>["events"]) {
   for (const e of list) {
-    await events.publish({ type: e.kind === "kev" ? "threat.kev" : "threat.new", threatId: e.threatId, slug: e.slug, title: e.title, at: new Date().toISOString() });
+    await events.publish({ type: `threat.${e.kind}`, threatId: e.threatId, slug: e.slug, title: e.title, at: new Date().toISOString() });
   }
+}
+
+/** Alertas: cada 30 segundos evalúa los eventos nuevos y envía lo pendiente. */
+async function scheduleAlerts() {
+  const queue = new Queue("alerts", { connection, defaultJobOptions: { removeOnComplete: 20, removeOnFail: 50 } });
+  queues.push(queue);
+  await queue.upsertJobScheduler("every-30s", { every: 30_000 }, { name: "alerts" });
+  workers.push(
+    new Worker(
+      "alerts",
+      async () => {
+        const evaluated = await evaluateAlerts(prisma, logger);
+        const delivered = await sendAlerts(prisma, env.SITE_URL, logger);
+        return { ...evaluated, ...delivered };
+      },
+      { connection, concurrency: 1 },
+    ),
+  );
 }
 
 async function shutdown(signal: string) {

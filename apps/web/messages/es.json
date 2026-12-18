@@ -8,7 +8,8 @@
     "threats": "Amenazas",
     "sources": "Estado de fuentes",
     "main": "Principal",
-    "dashboard": "Panel"
+    "dashboard": "Panel",
+    "mine": "Mi espacio"
   },
   "theme": {
     "label": "Tema",
@@ -393,5 +394,158 @@
     "newBadge": "Nueva",
     "kevBadge": "Agregada a KEV",
     "empty": "Todavía no hay amenazas."
+  },
+  "auth": {
+    "title": "Ingresar",
+    "intro": "Acceso del administrador para watchlists, vistas guardadas y alertas.",
+    "notConfigured": "El acceso no está configurado: faltan ADMIN_EMAIL, ADMIN_PASSWORD_HASH o AUTH_SECRET en el entorno.",
+    "tooMany": "Demasiados intentos. Esperá unos minutos y probá de nuevo.",
+    "invalid": "Email o contraseña incorrectos.",
+    "email": "Email",
+    "password": "Contraseña",
+    "submit": "Ingresar",
+    "logout": "Salir",
+    "login": "Ingresar"
+  },
+  "mine": {
+    "title": "Mi espacio",
+    "nav": {
+      "overview": "Resumen",
+      "views": "Mis vistas",
+      "following": "Siguiendo",
+      "watchlists": "Watchlists",
+      "alerts": "Alertas"
+    },
+    "overview": {
+      "activeRules": "Reglas de alerta activas",
+      "deliveries": "En las últimas 24 h se enviaron {sent, plural, one {# alerta} other {# alertas}}; {pending, plural, one {# pendiente} other {# pendientes}}.",
+      "start": "Para empezar, cargá una watchlist con tu package.json, requirements.txt, pom.xml o go.mod, creá un canal (por ejemplo, tu email) y una regla que los una."
+    },
+    "flash": {
+      "ok": {
+        "view_saved": "Vista guardada.",
+        "deleted": "Eliminado.",
+        "saved": "Watchlist guardada. Las alertas por las amenazas que ya la afectan salen en la próxima pasada del worker.",
+        "channel_created": "Canal creado. Probalo con el botón \"Probar\".",
+        "test_sent": "Mensaje de prueba enviado.",
+        "rule_created": "Regla creada. Si usa una watchlist, se revisan también las amenazas existentes.",
+        "updated": "Actualizado."
+      },
+      "error": {
+        "invalid": "Revisá los datos del formulario.",
+        "name": "Falta el nombre (hasta 80 caracteres).",
+        "too_big": "El archivo supera 2 MB.",
+        "empty": "Subí un archivo o pegá el contenido.",
+        "format": "No se pudo leer el archivo. Formatos: package.json, package-lock.json, requirements.txt, pom.xml o go.mod.",
+        "no_items": "El archivo no tiene dependencias reconocibles.",
+        "channel": "Revisá los datos del canal.",
+        "channel_email": "El email no es válido.",
+        "channel_telegram": "Revisá el token del bot y el chat (número o @canal).",
+        "channel_slack": "La URL debe ser un webhook de Slack (https://hooks.slack.com/...).",
+        "channel_discord": "La URL debe ser un webhook de Discord (https://discord.com/api/webhooks/...).",
+        "channel_webhook": "La URL debe usar https.",
+        "test_failed": "No se pudo enviar el mensaje de prueba. El detalle quedó en el canal.",
+        "rule": "Revisá la regla: necesita un nombre y al menos un canal.",
+        "generic": "No se pudo completar la acción."
+      }
+    },
+    "views": {
+      "intro": "Búsquedas guardadas del listado. También podés guardar la búsqueda actual desde el listado.",
+      "delete": "Eliminar",
+      "empty": "Todavía no guardaste vistas.",
+      "name": "Nombre",
+      "namePlaceholder": "Nombre de la vista",
+      "query": "Enlace o filtros del listado",
+      "save": "Guardar vista"
+    },
+    "following": {
+      "intro": "Amenazas que seguís. Con una regla que incluya \"amenazas que sigo\", te avisamos si pasan a KEV, aparece un exploit o sale una corrección.",
+      "patch": "con corrección",
+      "unfollow": "Dejar de seguir",
+      "follow": "Seguir",
+      "empty": "No seguís ninguna amenaza. Usá el botón \"Seguir\" en cada ficha."
+    },
+    "watchlists": {
+      "intro": "Una watchlist es la lista de paquetes que usás. ThreatPulse la cruza con las amenazas y, con versión fijada, te dice si tu versión está afectada.",
+      "summary": "{count, plural, one {# paquete} other {# paquetes}} · {origin}",
+      "empty": "Todavía no tenés watchlists.",
+      "new": "Nueva watchlist (o reemplazar una existente con el mismo nombre)",
+      "name": "Nombre",
+      "file": "Archivo de dependencias",
+      "formats": "package.json, package-lock.json (versiones exactas), requirements.txt, pom.xml o go.mod. Hasta 2 MB.",
+      "paste": "…o pegá el contenido",
+      "format": "Formato",
+      "pasteLabel": "Contenido del archivo",
+      "privacy": "Solo se guardan nombres de paquetes y versiones. El archivo no se guarda ni se ejecuta.",
+      "save": "Guardar watchlist",
+      "loaded": "Se cargaron {n} paquetes{skipped, plural, =0 {} one {; # entrada no se pudo leer} other {; # entradas no se pudieron leer}}.",
+      "delete": "Eliminar watchlist",
+      "matchSummary": "{affected, plural, one {# amenaza afecta} other {# amenazas afectan}} tus versiones; {review, plural, one {# para revisar} other {# para revisar}} (sin versión fijada o sin rangos). {packages} paquetes.",
+      "matches": "Amenazas que te afectan",
+      "affected": "Afectada",
+      "review": "Revisar",
+      "noVersion": "(sin versión fijada)",
+      "fixedIn": "corregida en {version}",
+      "noMatches": "Ninguna amenaza conocida afecta estos paquetes.",
+      "packages": "Paquetes ({count})",
+      "package": "Paquete",
+      "ecosystem": "Ecosistema",
+      "version": "Versión"
+    },
+    "alerts": {
+      "channels": "Canales",
+      "kinds": {
+        "email": "Email",
+        "telegram": "Telegram",
+        "slack": "Slack",
+        "discord": "Discord",
+        "webhook": "Webhook"
+      },
+      "lastError": "Último error: {error}",
+      "lastOk": "Último envío: {date}",
+      "test": "Probar",
+      "delete": "Eliminar",
+      "noChannels": "Todavía no hay canales.",
+      "newChannel": "Agregar un canal",
+      "channelName": "Nombre",
+      "fields": {
+        "to": "Email de destino",
+        "botToken": "Token del bot",
+        "chatId": "ID del chat o @canal",
+        "url_slack": "URL del webhook de Slack",
+        "url_discord": "URL del webhook de Discord",
+        "url_webhook": "URL (https)",
+        "secret": "Secreto para firmar (opcional, HMAC-SHA256)"
+      },
+      "add": "Agregar",
+      "secretsNote": "Tokens y URLs se guardan cifrados. Los webhooks solo pueden ir a direcciones públicas con https.",
+      "rules": "Reglas",
+      "paused": "pausada",
+      "ruleWatchlist": "watchlist {name}",
+      "ruleFilters": "con filtros",
+      "ruleFollows": "amenazas que sigo",
+      "ruleAll": "todas las amenazas nuevas",
+      "seeFilters": "ver filtros",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "noRules": "Todavía no hay reglas.",
+      "newRule": "Nueva regla",
+      "ruleName": "Nombre",
+      "watchlist": "Watchlist",
+      "noWatchlist": "Ninguna",
+      "filters": "Filtros (opcional)",
+      "filtersHint": "Pegá un enlace del listado con los filtros que quieras, por ejemplo solo críticas o en KEV. Sin watchlist ni filtros, avisa de todas las amenazas nuevas.",
+      "sendTo": "Enviar a",
+      "alsoFollows": "Avisar también de cambios en amenazas que sigo",
+      "createRule": "Crear regla",
+      "needChannel": "Primero agregá un canal.",
+      "history": "Últimas alertas",
+      "status": {
+        "pending": "pendiente",
+        "sent": "enviada",
+        "failed": "falló"
+      },
+      "noHistory": "Todavía no hubo alertas."
+    }
   }
 }

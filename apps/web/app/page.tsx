@@ -10,6 +10,8 @@ import { ConfidenceBadge, PriorityBadge, SeverityBadge, Tag } from "@/components
 import { isEarlySignal } from "@/lib/explain";
 import { FilterPanel } from "@/components/filter-panel";
 import { NewThreatsBanner } from "@/components/live";
+import { saveView } from "@/app/mis/actions";
+import { currentUser } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import { fmtDate, fmtNumber, fmtPercent } from "@/lib/format";
 import { listThreats } from "@/lib/threats";
@@ -31,7 +33,7 @@ export default async function ThreatsPage({ searchParams }: { searchParams: SP }
   const canonical = serializeFilters(f);
   if (!invalid.length && current !== canonical) redirect(href(f));
 
-  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const [t, locale, user] = await Promise.all([getTranslations(), getLocale(), currentUser()]);
   const since24h = new Date(Date.now() - 86_400_000);
   const [result, total, kevCount, last24, sources] = await Promise.all([
     listThreats(f),
@@ -120,6 +122,13 @@ export default async function ThreatsPage({ searchParams }: { searchParams: SP }
             <p aria-live="polite" data-testid="result-count"><strong>{t("list.results", { count: result.total })}</strong></p>
             <NewThreatsBanner />
             {active > 0 && <p className="text-xs text-zinc-600 dark:text-zinc-400">{t("list.copyLink")}</p>}
+            {user && active > 0 && (
+              <form action={saveView} className="flex items-center gap-1 text-xs">
+                <input type="hidden" name="query" value={canonical} />
+                <input name="name" required maxLength={80} placeholder={t("mine.views.namePlaceholder")} aria-label={t("mine.views.name")} className="w-40 rounded border border-zinc-300 bg-white px-2 py-1 dark:border-zinc-700 dark:bg-zinc-900" />
+                <button className="rounded border border-zinc-300 px-2 py-1 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900">{t("mine.views.save")}</button>
+              </form>
+            )}
           </div>
 
           <div className="overflow-x-auto">
