@@ -6,3 +6,6 @@ export * from "./scoring.js";
 export * from "./consolidate.js";
 export * from "./defang.js";
 export * from "./text.js";
+export * from "./filters.js";
+export * from "./owasp.js";
+export * from "./versions.js";

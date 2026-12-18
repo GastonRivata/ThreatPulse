@@ -1,18 +1,31 @@
-/** Texto plano para el tooltip "¿Por qué este puntaje?" (en la fase 2 pasa a un popover). */
-const RULES: Record<string, string> = {
-  base_tier: "Base por la mejor fuente",
-  corroboration: "Confirmación de fuentes independientes",
-  kev: "Figura en CISA KEV",
-  vendor_advisory: "Advisory del fabricante o mantenedor",
-  cve_published: "Tiene registro CVE",
-  contradiction: "Datos contradictorios entre fuentes",
-  only_tier_d: "Solo señales no verificadas (tope)",
-  rejected: "CVE rechazado",
-};
+export interface ExplainStep {
+  rule: string;
+  delta: number;
+  evidence?: string;
+}
 
-export function explainConfidence(steps: unknown): string {
-  if (!Array.isArray(steps)) return "";
-  return steps
-    .map((s: { rule: string; delta: number; evidence?: string }) => `${s.delta >= 0 ? "+" : ""}${s.delta} ${RULES[s.rule] ?? s.rule}${s.evidence ? ` (${s.evidence})` : ""}`)
-    .join("\n");
+/** Lee los pasos guardados por el worker (JSON) descartando lo que no tenga la forma esperada. */
+export function readSteps(value: unknown): ExplainStep[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((s) =>
+    s && typeof s === "object" && typeof (s as ExplainStep).rule === "string" && typeof (s as ExplainStep).delta === "number"
+      ? [{ rule: (s as ExplainStep).rule, delta: (s as ExplainStep).delta, evidence: typeof (s as ExplainStep).evidence === "string" ? (s as ExplainStep).evidence : undefined }]
+      : [],
+  );
+}
+
+export const BAND_FLOOR: Record<string, number> = { P1: 75, P2: 50, P3: 25, P4: 0 };
+
+/** Pasos de prioridad con el piso de la banda explícito, para que la suma cierre con el puntaje. */
+export function priorityBreakdown(band: string, score: number, value: unknown): ExplainStep[] {
+  const steps = readSteps(value);
+  const out: ExplainStep[] = [];
+  for (const s of steps) {
+    if (s.rule.startsWith("band_")) {
+      out.push({ ...s, delta: BAND_FLOOR[band] ?? 0 });
+    } else if (s.delta !== 0 || s.rule !== "within_exploit") out.push(s);
+  }
+  const sum = Math.round(out.reduce((a, s) => a + s.delta, 0));
+  if (out.length && sum !== score) out.push({ rule: "rounding", delta: score - sum });
+  return out;
 }

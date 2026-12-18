@@ -9,3 +9,11 @@ coverage
 packages/db/src/generated
 playwright-report
 test-results
+
+# Playwright
+apps/web/test-results/
+apps/web/playwright-report/
+
+# Archivos generados por Next
+apps/web/AGENTS.md
+*.tsbuildinfo

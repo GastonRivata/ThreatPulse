@@ -33,6 +33,7 @@
     "HTTPS_PROXY",
     "HTTP_PROXY",
     "NO_PROXY",
-    "NODE_EXTRA_CA_CERTS"
+    "NODE_EXTRA_CA_CERTS",
+    "TEST_DATABASE_URL"
   ]
 }

@@ -42,9 +42,29 @@ pnpm --filter @threatpulse/web dev
 ## Tests
 
 ```bash
-pnpm test                                   # unitarios (parsers con fixtures reales, scoring, HTTP)
-TEST_DATABASE_URL=postgresql://…/threatpulse_test pnpm --filter @threatpulse/worker test   # + integración con Postgres
+pnpm test                                   # unitarios (parsers con fixtures reales, scoring, filtros, exportaciones)
+TEST_DATABASE_URL=postgresql://…/threatpulse_test pnpm test             # + integración del pipeline con Postgres
+TEST_DATABASE_URL=postgresql://…/threatpulse_test pnpm --filter @threatpulse/web test:e2e   # Playwright (Chrome)
 ```
+
+Los tests de integración y e2e **borran** la base de `TEST_DATABASE_URL` (su nombre tiene que incluir "test").
+Los e2e cargan datos de prueba, compilan la web en modo producción (para probar la CSP real) y recorren
+el criterio "Python + PyPI + explotada + CVSS ≥ 7". Con `E2E_DEV=1` usan el servidor de desarrollo, y con
+`PW_CHANNEL=chromium` el Chromium de Playwright en lugar de Chrome.
+
+## Búsqueda y filtros
+
+Todos los filtros viven en la URL, así que cualquier búsqueda se puede compartir. Ejemplos:
+
+- `/?lang=python&eco=PyPI&exploit=yes&cvssMin=7`: Python en PyPI, explotadas (KEV o exploit público) y CVSS ≥ 7.
+- `/?pkg=django&version=4.2.0`: amenazas que afectan a esa versión exacta del paquete.
+- `/?kev=yes&sort=epss`: explotadas según CISA, ordenadas por probabilidad de explotación.
+- `/?owasp=A03&pubFrom=2026-01-01`: inyecciones publicadas desde enero.
+
+La lista completa de parámetros está en `packages/core/src/filters.ts`. Los parámetros inválidos se ignoran y se avisan.
+
+Cada ficha (`/amenaza/<id>`) se puede exportar en JSON, Markdown, CSV y STIX 2.1 (`/amenaza/<id>/exportar?formato=stix`).
+Los IoCs se muestran desactivados (`hxxp://ejemplo[.]com`); van sin desactivar solo en JSON y STIX, que son formatos para herramientas.
 
 ## Agregar una fuente
 

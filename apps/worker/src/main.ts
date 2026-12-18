@@ -6,7 +6,7 @@ import { loadEnv } from "./env.js";
 import { redisPublisher } from "./events.js";
 import { intervalMs } from "./interval.js";
 import { logger } from "./logger.js";
-import { rescorePending } from "./pipeline.js";
+import { rescorePending, seedCwes } from "./pipeline.js";
 import { configureProxy } from "./proxy.js";
 import { runSource, syncSources, type RunnerDeps } from "./runner.js";
 
@@ -23,6 +23,7 @@ const queues: Queue[] = [];
 
 async function main() {
   await syncSources(prisma, connectors, env);
+  await seedCwes(prisma);
   logger.info({ sources: connectors.map((c) => c.meta.id), nvdKey: Boolean(env.NVD_API_KEY), githubToken: Boolean(env.GITHUB_TOKEN) }, "worker iniciado");
 
   // Una cola por fuente con concurrencia 1: una fuente lenta o caída no frena a las demás
