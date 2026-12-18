@@ -1,35 +1,65 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { es } from "@/messages/es";
+import { cookies, headers } from "next/headers";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
+import { isTheme, LOCALES, THEMES } from "@/i18n/config";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: { default: "ThreatPulse", template: "%s · ThreatPulse" },
-  description: "Amenazas y vulnerabilidades de ciberseguridad, con fuente y nivel de confianza.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("app");
+  return { title: { default: t("name"), template: `%s · ${t("name")}` }, description: t("description") };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [locale, t, cookieStore, h] = await Promise.all([getLocale(), getTranslations(), cookies(), headers()]);
+  const themeCookie = cookieStore.get("theme")?.value;
+  const theme = isTheme(themeCookie) ? themeCookie : "system";
+  const back = h.get("x-url") ?? "/";
+
   return (
-    <html lang="es">
+    <html lang={locale} data-theme={theme}>
       <body className="min-h-screen bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
-        <header className="border-b border-zinc-200 dark:border-zinc-800">
-          <nav className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3" aria-label="Principal">
-            <Link href="/" className="font-semibold tracking-tight">
-              {es.appName}
-            </Link>
-            <Link href="/" className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">
-              {es.nav.threats}
-            </Link>
-            <Link href="/fuentes" className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">
-              {es.nav.sources}
-            </Link>
-          </nav>
-        </header>
-        <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
-        <footer className="mx-auto max-w-7xl px-4 py-8 text-xs text-zinc-500">
-          <p>This product uses the NVD API but is not endorsed or certified by the NVD.</p>
-          <p>EPSS: FIRST.org (https://www.first.org/epss). Datos de CISA KEV, CVE.org, GitHub Advisory Database y OSV.dev.</p>
-        </footer>
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:rounded focus:bg-white focus:px-3 focus:py-2 dark:focus:bg-zinc-900">
+          {t("app.skip")}
+        </a>
+        <NextIntlClientProvider>
+          <header className="border-b border-zinc-200 dark:border-zinc-800">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+              <nav className="flex items-center gap-6" aria-label={t("nav.main")}>
+                <Link href="/" className="font-semibold tracking-tight">{t("app.name")}</Link>
+                <Link href="/" className="text-sm text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">{t("nav.threats")}</Link>
+                <Link href="/fuentes" className="text-sm text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">{t("nav.sources")}</Link>
+              </nav>
+              <form method="post" action="/api/prefs" className="ml-auto flex flex-wrap items-center gap-3 text-xs">
+                <input type="hidden" name="back" value={back} />
+                <fieldset className="flex items-center gap-1">
+                  <legend className="sr-only">{t("locale.label")}</legend>
+                  {LOCALES.map((l) => (
+                    <button key={l} name="locale" value={l} aria-pressed={l === locale} lang={l}
+                      className="rounded px-2 py-1 aria-pressed:bg-zinc-200 aria-pressed:font-semibold dark:aria-pressed:bg-zinc-800">
+                      {t(`locale.${l}`)}
+                    </button>
+                  ))}
+                </fieldset>
+                <fieldset className="flex items-center gap-1">
+                  <legend className="sr-only">{t("theme.label")}</legend>
+                  {THEMES.map((th) => (
+                    <button key={th} name="theme" value={th} aria-pressed={th === theme}
+                      className="rounded px-2 py-1 aria-pressed:bg-zinc-200 aria-pressed:font-semibold dark:aria-pressed:bg-zinc-800">
+                      {t(`theme.${th}`)}
+                    </button>
+                  ))}
+                </fieldset>
+              </form>
+            </div>
+          </header>
+          <main id="main" className="mx-auto max-w-7xl px-4 py-6">{children}</main>
+          <footer className="mx-auto max-w-7xl px-4 py-8 text-xs text-zinc-600 dark:text-zinc-400">
+            <p>{t("footer.nvd")}</p>
+            <p>{t("footer.epss")}</p>
+          </footer>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -7,7 +7,7 @@ import { getPrisma } from "@threatpulse/db";
 import { loadEnv } from "./env.js";
 import { nullPublisher } from "./events.js";
 import { logger } from "./logger.js";
-import { rescorePending } from "./pipeline.js";
+import { rescorePending, seedCwes } from "./pipeline.js";
 import { configureProxy } from "./proxy.js";
 import { runSource, syncSources } from "./runner.js";
 
@@ -21,6 +21,7 @@ const env = loadEnv();
 const prisma = getPrisma();
 const metas = new Map(connectors.map((c) => [c.meta.id, c.meta]));
 await syncSources(prisma, connectors, env);
+await seedCwes(prisma);
 for (const id of ids) {
   const c = getConnector(id);
   if (!c) throw new Error(`Fuente desconocida: ${id}`);

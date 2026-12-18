@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
 import {
+  allMappedCwes,
+  cweName,
+  owaspForCwe,
   consolidate,
   normalizeEcosystem,
   platformsFrom,
@@ -156,7 +159,7 @@ async function replaceDetails(tx: Tx, threatId: string, sourceId: string, r: Nor
 
   const cwes = r.claims.cwes ?? [];
   if (cwes.length) {
-    await tx.cwe.createMany({ data: cwes.map((id) => ({ id, name: id })), skipDuplicates: true });
+    await tx.cwe.createMany({ data: cwes.map((id) => ({ id, name: cweName(id) ?? id, owaspCategory: owaspForCwe(id) ?? null })), skipDuplicates: true });
     await tx.threatCwe.createMany({ data: cwes.map((cweId) => ({ threatId, cweId })), skipDuplicates: true });
   }
 }
@@ -344,4 +347,16 @@ export async function rescoreOne(prisma: PrismaClient, metas: Map<string, Source
   if (firstScore) return { threatId: id, slug: t.slug, title: c.title, kind: "new" };
   if (!wasKev && c.isKev) return { threatId: id, slug: t.slug, title: c.title, kind: "kev" };
   return null;
+}
+
+/** Carga nombres de CWE y su categoría OWASP Top 10 2021 (datos de @threatpulse/core). Idempotente. */
+export async function seedCwes(prisma: PrismaClient): Promise<number> {
+  const rows = allMappedCwes();
+  await prisma.$executeRaw`
+    INSERT INTO cwe (id, name, owasp_category)
+    SELECT * FROM unnest(${rows.map((r) => r.id)}::text[], ${rows.map((r) => r.name ?? r.id)}::text[], ${rows.map((r) => r.owasp)}::text[])
+    ON CONFLICT (id) DO UPDATE SET
+      name = CASE WHEN cwe.name = cwe.id THEN EXCLUDED.name ELSE cwe.name END,
+      owasp_category = EXCLUDED.owasp_category`;
+  return rows.length;
 }

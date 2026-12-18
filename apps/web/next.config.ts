@@ -1,16 +1,14 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+import { API_CSP } from "./lib/csp";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "no-referrer" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-  // CSP base. En la fase 2 pasa a CSP con nonce por request desde el middleware.
-  {
-    key: "Content-Security-Policy",
-    value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
-  },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
 const config: NextConfig = {
@@ -18,9 +16,16 @@ const config: NextConfig = {
   // Monorepo: el trazado de dependencias parte de la raíz para incluir los paquetes del workspace.
   outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   poweredByHeader: false,
+  // No generar AGENTS.md en desarrollo.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      // La CSP de las páginas la arma proxy.ts con un nonce por request.
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/api/:path*", headers: [{ key: "Content-Security-Policy", value: API_CSP }] },
+    ];
   },
 };
 
-export default config;
+export default createNextIntlPlugin("./i18n/request.ts")(config);
