@@ -1,0 +1,84 @@
+import { connectors } from "@threatpulse/connectors";
+import { getPrisma } from "@threatpulse/db";
+import { Queue, Worker } from "bullmq";
+import { Redis } from "ioredis";
+import { loadEnv } from "./env.js";
+import { redisPublisher } from "./events.js";
+import { intervalMs } from "./interval.js";
+import { logger } from "./logger.js";
+import { rescorePending } from "./pipeline.js";
+import { configureProxy } from "./proxy.js";
+import { runSource, syncSources, type RunnerDeps } from "./runner.js";
+
+configureProxy();
+const env = loadEnv();
+const prisma = getPrisma();
+const connection = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
+const publisher = new Redis(env.REDIS_URL);
+const metas = new Map(connectors.map((c) => [c.meta.id, c.meta]));
+const deps: RunnerDeps = { prisma, env, log: logger, events: redisPublisher(publisher), metas };
+
+const workers: Worker[] = [];
+const queues: Queue[] = [];
+
+async function main() {
+  await syncSources(prisma, connectors, env);
+  logger.info({ sources: connectors.map((c) => c.meta.id), nvdKey: Boolean(env.NVD_API_KEY), githubToken: Boolean(env.GITHUB_TOKEN) }, "worker iniciado");
+
+  // Una cola por fuente con concurrencia 1: una fuente lenta o caída no frena a las demás
+  // y nunca hay dos corridas de la misma fuente en paralelo.
+  for (const connector of connectors) {
+    const name = `ingest-${connector.meta.id}`;
+    const queue = new Queue(name, { connection, defaultJobOptions: { removeOnComplete: 100, removeOnFail: 200, attempts: 1 } });
+    queues.push(queue);
+    await queue.upsertJobScheduler(`every-${connector.meta.id}`, { every: intervalMs(connector.meta.every) }, { name: "run", data: { trigger: "schedule" } });
+    const worker = new Worker(
+      name,
+      async (job) => {
+        const s = await runSource(deps, connector, String(job.data?.trigger ?? "schedule"));
+        if (s.status === "failed") throw new Error(s.error ?? "falló");
+        return s;
+      },
+      { connection, concurrency: 1, lockDuration: 10 * 60_000 },
+    );
+    worker.on("failed", (job, err) => logger.warn({ source: connector.meta.id, err: err.message }, "job falló"));
+    workers.push(worker);
+  }
+
+  // Recalcula las amenazas marcadas por cambios de EPSS u otras fuentes.
+  const rescoreQueue = new Queue("rescore", { connection, defaultJobOptions: { removeOnComplete: 20, removeOnFail: 50 } });
+  queues.push(rescoreQueue);
+  await rescoreQueue.upsertJobScheduler("every-minute", { every: 60_000 }, { name: "rescore" });
+  workers.push(
+    new Worker(
+      "rescore",
+      async () => {
+        let total = 0;
+        for (;;) {
+          const { processed } = await rescorePending(prisma, metas, { limit: 500 });
+          total += processed;
+          if (processed === 0) break;
+        }
+        return { total };
+      },
+      { connection, concurrency: 1 },
+    ),
+  );
+}
+
+async function shutdown(signal: string) {
+  logger.info({ signal }, "apagando worker");
+  await Promise.allSettled(workers.map((w) => w.close()));
+  await Promise.allSettled(queues.map((q) => q.close()));
+  await prisma.$disconnect();
+  connection.disconnect();
+  publisher.disconnect();
+  process.exit(0);
+}
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
+process.on("SIGINT", () => void shutdown("SIGINT"));
+
+main().catch((err) => {
+  logger.fatal({ err }, "error al iniciar el worker");
+  process.exit(1);
+});

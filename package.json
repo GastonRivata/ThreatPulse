@@ -1,0 +1,20 @@
+{
+  "name": "threatpulse",
+  "private": true,
+  "packageManager": "pnpm@10.12.1",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "db:migrate": "pnpm --filter @threatpulse/db migrate:deploy",
+    "db:generate": "pnpm --filter @threatpulse/db generate"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.17",
+    "typescript": "~5.9.3",
+    "@types/node": "^22.20.8"
+  }
+}
