@@ -26,6 +26,9 @@ importers:
       '@threatpulse/db':
         specifier: workspace:*
         version: link:../../packages/db
+      ioredis:
+        specifier: ^5.11.1
+        version: 5.11.1
       next:
         specifier: 16.5.3
         version: 16.5.3(@playwright/test@1.66.1)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

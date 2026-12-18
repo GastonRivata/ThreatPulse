@@ -29,6 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <nav className="flex items-center gap-6" aria-label={t("nav.main")}>
                 <Link href="/" className="font-semibold tracking-tight">{t("app.name")}</Link>
                 <Link href="/" className="text-sm text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">{t("nav.threats")}</Link>
+                <Link href="/panel" className="text-sm text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">{t("nav.dashboard")}</Link>
                 <Link href="/fuentes" className="text-sm text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">{t("nav.sources")}</Link>
               </nav>
               <form method="post" action="/api/prefs" className="ml-auto flex flex-wrap items-center gap-3 text-xs">

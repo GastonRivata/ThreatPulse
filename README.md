@@ -2,7 +2,7 @@
 
 Plataforma que agrega, normaliza y prioriza amenazas y vulnerabilidades de ciberseguridad publicadas en la web, indicando siempre **de dónde viene cada dato y qué tan confiable es**.
 
-> Estado: **fase 3 (fuentes adicionales y deduplicación)**. Además de las bases oficiales (CISA KEV, CVE.org, NVD, EPSS, GitHub Advisory Database, OSV), ingiere avisos de fabricantes y CERTs, blogs de investigación, abuse.ch, SANS ISC, Exploit-DB (solo metadatos), medios y señales tempranas, y los correlaciona por CVE, por IoCs y por similitud con revisión manual.
+> Estado: **fase 4 (tiempo real y panel)**. Además de las bases oficiales (CISA KEV, CVE.org, NVD, EPSS, GitHub Advisory Database, OSV), ingiere avisos de fabricantes y CERTs, blogs de investigación, abuse.ch, SANS ISC, Exploit-DB (solo metadatos), medios y señales tempranas, y los correlaciona por CVE, por IoCs y por similitud con revisión manual. El panel (`/panel`) y el listado se actualizan en vivo.
 
 ## Arranque rápido
 
@@ -12,6 +12,7 @@ docker compose up --build
 ```
 
 - Web: http://localhost:3000
+- Panel: http://localhost:3000/panel
 - Estado de fuentes: http://localhost:3000/fuentes
 
 En el primer arranque el worker carga los últimos 30 días (`BACKFILL_DAYS`). CISA KEV y OSV aparecen en uno o dos minutos; CVE.org y NVD tardan más y siguen en segundo plano.
@@ -65,6 +66,23 @@ La lista completa de parámetros está en `packages/core/src/filters.ts`. Los pa
 
 Cada ficha (`/amenaza/<id>`) se puede exportar en JSON, Markdown, CSV y STIX 2.1 (`/amenaza/<id>/exportar?formato=stix`).
 Los IoCs se muestran desactivados (`hxxp://ejemplo[.]com`); van sin desactivar solo en JSON y STIX, que son formatos para herramientas.
+
+## Tiempo real
+
+El worker guarda cada evento (amenaza nueva, agregada a KEV, corrida de una fuente) en la tabla `platform_event`
+y avisa por Redis. La web los manda al navegador por Server-Sent Events (`/api/eventos`):
+
+- El panel muestra las amenazas nuevas arriba de la lista "En vivo" sin recargar.
+- El listado avisa "Hay N amenazas nuevas" y las muestra cuando lo pedís (no reordena la tabla mientras leés).
+- El estado de fuentes se actualiza solo al terminar cada corrida.
+
+Sin Redis también funciona: la web lee la tabla cada 3 segundos mientras alguien está conectado. Al reconectarse,
+el navegador manda `Last-Event-ID` y recibe lo que se perdió. Los eventos se guardan 7 días.
+Para verlo en acción sin Docker, dejá la web abierta en `/panel` y corré una fuente desde otra terminal:
+
+```bash
+pnpm --filter @threatpulse/worker run-source osv cve-org
+```
 
 ## Fuentes
 

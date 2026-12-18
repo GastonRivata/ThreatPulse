@@ -20,3 +20,24 @@ html[data-theme="system"] { color-scheme: light dark; }
   outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
+
+/* Gráficos del panel: una sola serie, color por rol (ver skill de visualización). */
+:root {
+  --viz-series-1: #257de0;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"] {
+    --viz-series-1: #338ced;
+  }
+}
+html[data-theme="dark"] {
+  --viz-series-1: #338ced;
+}
+.viz-bar {
+  fill: var(--viz-series-1);
+}
+@media (forced-colors: active) {
+  .viz-bar {
+    fill: CanvasText;
+  }
+}
