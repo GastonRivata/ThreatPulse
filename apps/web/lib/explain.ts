@@ -14,6 +14,9 @@ export function readSteps(value: unknown): ExplainStep[] {
   );
 }
 
+/** Todas las fuentes son de nivel D (rumores, PoCs sin verificar): se muestra como señal temprana. */
+export const isEarlySignal = (confidenceExplain: unknown) => readSteps(confidenceExplain).some((s) => s.rule === "only_tier_d");
+
 export const BAND_FLOOR: Record<string, number> = { P1: 75, P2: 50, P3: 25, P4: 0 };
 
 /** Pasos de prioridad con el piso de la banda explícito, para que la suma cierre con el puntaje. */

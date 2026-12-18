@@ -2,12 +2,12 @@
 
 Plataforma que agrega, normaliza y prioriza amenazas y vulnerabilidades de ciberseguridad publicadas en la web, indicando siempre **de dónde viene cada dato y qué tan confiable es**.
 
-> Estado: **fase 1 (fundaciones)**. Ingesta real de CISA KEV, CVE.org, NVD, FIRST EPSS, GitHub Advisory Database y OSV, con correlación por identificador, puntajes de confianza y prioridad explicables, un listado mínimo y la página de estado de fuentes. La UI completa llega en la fase 2.
+> Estado: **fase 3 (fuentes adicionales y deduplicación)**. Además de las bases oficiales (CISA KEV, CVE.org, NVD, EPSS, GitHub Advisory Database, OSV), ingiere avisos de fabricantes y CERTs, blogs de investigación, abuse.ch, SANS ISC, Exploit-DB (solo metadatos), medios y señales tempranas, y los correlaciona por CVE, por IoCs y por similitud con revisión manual.
 
 ## Arranque rápido
 
 ```bash
-cp .env.example .env      # completá POSTGRES_PASSWORD y, si tenés, NVD_API_KEY y GITHUB_TOKEN
+cp .env.example .env      # completá POSTGRES_PASSWORD y, si tenés, NVD_API_KEY, GITHUB_TOKEN y ABUSECH_AUTH_KEY
 docker compose up --build
 ```
 
@@ -66,7 +66,42 @@ La lista completa de parámetros está en `packages/core/src/filters.ts`. Los pa
 Cada ficha (`/amenaza/<id>`) se puede exportar en JSON, Markdown, CSV y STIX 2.1 (`/amenaza/<id>/exportar?formato=stix`).
 Los IoCs se muestran desactivados (`hxxp://ejemplo[.]com`); van sin desactivar solo en JSON y STIX, que son formatos para herramientas.
 
+## Fuentes
+
+| Nivel | Fuentes | Cómo se leen |
+| --- | --- | --- |
+| A | CISA KEV, CVE.org, NVD, OSV, GitHub Advisory Database | API y descargas oficiales |
+| A | Microsoft MSRC, Cisco PSIRT, Red Hat, Siemens ProductCERT | CSAF 2.0 (`changes.csv` o ROLIE) |
+| A | Palo Alto Networks, Fortinet, Chrome Releases, Oracle, Ubuntu USN, Debian DSA, CERT/CC, CERT-EU, NCSC UK, INCIBE-CERT | RSS/Atom de avisos |
+| B | Cisco Talos, Unit 42, Securelist, ESET, Check Point Research, SANS ISC | RSS de investigación |
+| B | abuse.ch ThreatFox, URLhaus, MalwareBazaar | API (requiere `ABUSECH_AUTH_KEY`, gratuita en auth.abuse.ch) |
+| B | Exploit-DB | índice CSV oficial: **solo metadatos y enlace**, nunca el código |
+| C | BleepingComputer, The Hacker News, SecurityWeek, The Record, Dark Reading, Krebs on Security | RSS de medios |
+| D | Repositorios de GitHub que dicen ser PoC de un CVE | API de búsqueda: solo metadatos, marcados "sin verificar" |
+
+Reglas que siguen todos los conectores: User-Agent identificable, `robots.txt` respetado, caché con ETag/If-Modified-Since,
+backoff ante 429/5xx, validación con zod, límites de tamaño y timeouts. De los medios y blogs **no se guarda el artículo**:
+solo título, fecha, enlace y un resumen propio. Una fuente que falla se registra y se pausa tras 5 fallas seguidas, sin frenar a las demás.
+
+### Correlación
+
+- **Por identificador**: si dos reportes comparten un CVE, GHSA, etc., son la misma amenaza (y se fusionan si estaban separadas).
+- **Por mención**: una nota que menciona CVEs se cuelga de cada uno sin fusionarlos entre sí. Exploit-DB y los PoCs de GitHub solo se cuelgan de CVEs que ya existen.
+- **Por IoCs**: un reporte sin identificador conocido que comparte un hash (o dos IPs/dominios/URLs) con otra amenaza se une a ella.
+- **Por similitud**: notas sin identificador oficial con títulos parecidos (pg_trgm ≥ 0,55, últimos 21 días) quedan como propuesta para revisión manual:
+
+```bash
+pnpm --filter @threatpulse/worker dedup                 # lista las propuestas pendientes
+pnpm --filter @threatpulse/worker dedup merge <id>      # fusiona
+pnpm --filter @threatpulse/worker dedup reject <id>     # descarta
+```
+
+La confianza cuenta cada publicador de nivel A o B por separado, pero todos los medios y señales (C y D) suman como una sola fuente,
+porque suelen repetir lo mismo. Si todas las fuentes son de nivel D, la amenaza se muestra como **señal temprana, no confirmada** y su confianza tiene un tope de 35.
+
 ## Agregar una fuente
+
+Para un feed RSS/Atom o un proveedor CSAF alcanza con sumar una entrada a `FEEDS` (`feed-sources.ts`) o a `CSAF_PROVIDERS` (`connectors/csaf.ts`). Para otro tipo de fuente:
 
 1. Crear `packages/connectors/src/connectors/<fuente>.ts` que exporte un `SourceConnector` con sus metadatos (`tier`, `publisher`, `every`, `rateLimit`).
 2. Guardar respuestas reales en `packages/connectors/test/fixtures/` y escribir el test del parser.
@@ -74,4 +109,4 @@ Los IoCs se muestran desactivados (`hxxp://ejemplo[.]com`); van sin desactivar s
 
 ## Atribución
 
-This product uses the NVD API but is not endorsed or certified by the NVD. EPSS es de FIRST.org. Los datos de CISA KEV, CVE.org, GitHub Advisory Database y OSV.dev pertenecen a sus respectivos publicadores y se usan según sus términos.
+This product uses the NVD API but is not endorsed or certified by the NVD. EPSS es de FIRST.org. Los datos de CISA KEV, CVE.org, GitHub Advisory Database, OSV.dev, abuse.ch, Exploit-DB y de cada fabricante, CERT, blog y medio enlazado pertenecen a sus respectivos publicadores y se usan según sus términos.

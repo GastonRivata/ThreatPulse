@@ -10,7 +10,8 @@
     "start": "node dist/main.js",
     "run-source": "tsx src/cli.ts",
     "test": "vitest run",
-    "seed:e2e": "tsx test/e2e-seed.ts"
+    "seed:e2e": "tsx test/e2e-seed.ts",
+    "dedup": "tsx src/dedup-cli.ts"
   },
   "dependencies": {
     "@threatpulse/connectors": "workspace:*",

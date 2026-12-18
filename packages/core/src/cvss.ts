@@ -14,6 +14,7 @@ export function severityFromText(text: string | null | undefined): Severity {
     case "critical":
       return "critical";
     case "high":
+    case "important":
       return "high";
     case "moderate":
     case "medium":

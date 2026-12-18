@@ -87,6 +87,8 @@ export interface ReportClaims {
   cvss40?: Cvss;
   exploited?: boolean;
   publicExploit?: boolean;
+  /** Repositorio público que dice ser un PoC, sin verificar (puede ser falso o malicioso). No cuenta como exploit público. */
+  unverifiedPoc?: boolean;
   patchAvailable?: boolean;
   vendorAdvisory?: boolean;
   rejected?: boolean;
@@ -124,6 +126,33 @@ export interface NormalizedReport {
   affected?: AffectedInput[];
   references?: { url: string; kind: ReferenceKind }[];
   remediations?: { kind: RemediationKind; text: string; fixedVersion?: string; sourceUrl?: string }[];
+  /**
+   * CVEs que el reporte menciona sin ser su identidad (notas de medios, blogs, avisos que cubren varios CVEs).
+   * El reporte se cuelga de cada CVE mencionado en lugar de fusionarlos en una sola amenaza.
+   */
+  mentions?: string[];
+  /** Con menciones: solo se cuelga de amenazas que ya existen (no crea nuevas). */
+  attachOnly?: boolean;
+  iocs?: IocInput[];
+  tags?: TagInput[];
+}
+
+export const IOC_TYPES = ["ipv4", "ipv6", "domain", "url", "md5", "sha1", "sha256", "email"] as const;
+export type IocType = (typeof IOC_TYPES)[number];
+
+export interface IocInput {
+  type: IocType;
+  value: string;
+  firstSeen?: Date;
+  lastSeen?: Date;
+  /** 0-100 según la fuente. */
+  confidence?: number;
+}
+
+export interface TagInput {
+  kind: "actor" | "family" | "sector" | "region" | "topic";
+  value: string;
+  aliases?: string[];
 }
 
 export interface Identifier {

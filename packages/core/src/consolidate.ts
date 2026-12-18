@@ -144,6 +144,8 @@ export function consolidate(input: ConsolidationInput): Consolidated {
     if (r.publishedAt && r.tier === "A") timeline.push({ kind: "published", at: r.publishedAt, sourceId: r.sourceId });
     if (r.claims.vendorAdvisory && r.publishedAt) timeline.push({ kind: "vendor_advisory", at: r.publishedAt, sourceId: r.sourceId });
     if (r.claims.patchAvailable && r.publishedAt) timeline.push({ kind: "patch_released", at: r.publishedAt, sourceId: r.sourceId });
+    if ((r.claims.publicExploit || r.claims.unverifiedPoc) && (r.publishedAt ?? r.fetchedAt))
+      timeline.push({ kind: "poc_public", at: r.publishedAt ?? r.fetchedAt, sourceId: r.sourceId, note: r.claims.unverifiedPoc ? "unverified" : undefined });
     if (r.claims.rejected && (r.modifiedAt ?? r.publishedAt)) timeline.push({ kind: "rejected", at: (r.modifiedAt ?? r.publishedAt)!, sourceId: r.sourceId });
   }
   if (kev && kevReport) {

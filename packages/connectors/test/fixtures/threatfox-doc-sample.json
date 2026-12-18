@@ -1,0 +1,11 @@
+{
+  "query_status": "ok",
+  "data": [
+    { "id": "1", "ioc": "198.51.100.7:443", "threat_type": "botnet_cc", "ioc_type": "ip:port", "malware": "win.agent_tesla", "malware_printable": "Agent Tesla", "malware_alias": "AgenTesla,Negasteal", "confidence_level": 75, "first_seen": "2026-12-17 08:00:00 UTC", "last_seen": null, "reference": "https://example.org/report", "tags": ["AgentTesla"] },
+    { "id": "2", "ioc": "bad-domain.example", "threat_type": "botnet_cc", "ioc_type": "domain", "malware": "win.agent_tesla", "malware_printable": "AgentTesla", "malware_alias": null, "confidence_level": 50, "first_seen": "2026-12-17 09:00:00 UTC", "last_seen": null, "reference": null, "tags": null },
+    { "id": "3", "ioc": "hxxps://evil[.]example/gate.php", "threat_type": "payload_delivery", "ioc_type": "url", "malware": "win.lockbit", "malware_printable": "LockBit", "malware_alias": null, "confidence_level": 100, "first_seen": "2026-12-17 10:00:00 UTC", "last_seen": null, "reference": null, "tags": ["ransomware"] },
+    { "id": "4", "ioc": "d41d8cd98f00b204e9800998ecf8427e", "threat_type": "payload", "ioc_type": "md5_hash", "malware": "win.lockbit", "malware_printable": "LockBit", "confidence_level": 100, "first_seen": "2026-12-17 11:00:00 UTC", "tags": [] },
+    { "id": "5", "ioc": "no es un ioc", "ioc_type": "domain", "malware_printable": "LockBit" },
+    { "id": "6", "ioc_type": "domain" }
+  ]
+}

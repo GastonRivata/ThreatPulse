@@ -315,7 +315,17 @@
     "identifiers": "Identificadores",
     "published": "Publicada {date}",
     "updated": "Actualizada {date}",
-    "firstSeen": "Vista por primera vez {date}"
+    "firstSeen": "Vista por primera vez {date}",
+    "earlySignal": "Señal temprana, no confirmada",
+    "earlySignalHint": "Todas las fuentes son de nivel D (sin verificar). Tomalo como un aviso para seguir de cerca, no como un hecho.",
+    "unverified": "sin verificar",
+    "tagKind": {
+      "actor": "Actor",
+      "family": "Familia",
+      "sector": "Sector",
+      "region": "Región",
+      "topic": "Tema"
+    }
   },
   "sources": {
     "title": "Estado de fuentes",

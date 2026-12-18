@@ -41,6 +41,9 @@ export interface RequestOptions {
   range?: string;
   /** Códigos que no se consideran error (además de 2xx y 304). */
   allowStatus?: number[];
+  /** Para APIs que consultan por POST (abuse.ch). Sin efectos: solo lectura. */
+  method?: "GET" | "POST";
+  body?: string;
 }
 
 export interface HttpResponse {
@@ -123,7 +126,7 @@ export class HttpClient {
     const signal = this.opts.signal ? AbortSignal.any([timeout, this.opts.signal]) : timeout;
     let res: Response;
     try {
-      res = await this.fetchImpl(url, { headers, signal, redirect: "follow" });
+      res = await this.fetchImpl(url, { method: o.method ?? "GET", body: o.body, headers, signal, redirect: "follow" });
     } catch (e) {
       throw new HttpError(`Error de red en ${url}: ${(e as Error).message}`, 0, url);
     }

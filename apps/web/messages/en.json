@@ -315,7 +315,17 @@
     "identifiers": "Identifiers",
     "published": "Published {date}",
     "updated": "Updated {date}",
-    "firstSeen": "First seen {date}"
+    "firstSeen": "First seen {date}",
+    "earlySignal": "Early signal, unconfirmed",
+    "earlySignalHint": "Every source is tier D (unverified). Treat it as something to watch, not as a fact.",
+    "unverified": "unverified",
+    "tagKind": {
+      "actor": "Actor",
+      "family": "Family",
+      "sector": "Sector",
+      "region": "Region",
+      "topic": "Topic"
+    }
   },
   "sources": {
     "title": "Source status",

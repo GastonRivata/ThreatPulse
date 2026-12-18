@@ -4,7 +4,7 @@ import { Prisma, type PrismaClient } from "@threatpulse/db";
 import { userAgent, type Env } from "./env.js";
 import type { EventPublisher } from "./events.js";
 import type { AppLogger } from "./logger.js";
-import { ingestReport, rescorePending, upsertEpss } from "./pipeline.js";
+import { ingest, rescorePending, upsertEpss } from "./pipeline.js";
 
 export interface RunnerDeps {
   prisma: PrismaClient;
@@ -116,10 +116,11 @@ export async function runSource(deps: RunnerDeps, connector: SourceConnector, tr
             continue;
           }
           try {
-            const res = await ingestReport(prisma, meta, out.report);
-            if (res.outcome === "created") summary.created++;
-            if (res.outcome === "updated") summary.updated++;
-            if (res.outcome !== "unchanged") touched.add(res.threatId);
+            for (const res of await ingest(prisma, meta, out.report)) {
+              if (res.outcome === "created") summary.created++;
+              if (res.outcome === "updated") summary.updated++;
+              if (res.outcome !== "unchanged") touched.add(res.threatId);
+            }
           } catch (err) {
             summary.rejected++;
             log.warn({ externalId: out.report.externalId, err: (err as Error).message }, "error al guardar un reporte");

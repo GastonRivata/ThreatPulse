@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { checkVersion, cweName, defang, markdownToPlain, owaspCategoryName, owaspForCwe, type VersionRange } from "@threatpulse/core";
 import { ConfidenceBadge, PriorityBadge, SeverityBadge, Tag } from "@/components/badges";
 import { ScoreExplain } from "@/components/score-explain";
-import { priorityBreakdown, readSteps } from "@/lib/explain";
+import { isEarlySignal, priorityBreakdown, readSteps } from "@/lib/explain";
 import { productLabel } from "@/lib/export";
 import { fmtDate, fmtDateTime, fmtPercent, hostOf, safeHref } from "@/lib/format";
 import { rangesText, readRanges, shortVersion } from "@/lib/ranges";
@@ -91,6 +91,10 @@ export default async function ThreatPage({ params, searchParams }: { params: Par
           {t.isKev && <Tag tone="red">CISA KEV</Tag>}
           {t.kevRansomware && <Tag tone="purple">ransomware</Tag>}
           {t.isRejected && <Tag>{tr("threat.rejected")}</Tag>}
+          {isEarlySignal(t.confidenceExplain) && <Tag tone="purple" title={tr("threat.earlySignalHint")}>{tr("threat.earlySignal")}</Tag>}
+          {t.tags.filter((g) => g.kind === "family" || g.kind === "actor").slice(0, 6).map((g) => (
+            <Tag key={`${g.kind}:${g.value}`} title={tr(`threat.tagKind.${g.kind}`)}>{tr(`threat.tagKind.${g.kind}`)}: {g.value}</Tag>
+          ))}
         </div>
         <p className={`text-xs ${muted}`}>
           {tr("threat.published", { date: fmtDate(t.publishedAt, locale) })} · {tr("threat.updated", { date: fmtDate(t.modifiedAt, locale) })} · {tr("threat.firstSeen", { date: fmtDateTime(t.firstSeenAt, locale) })}
@@ -257,6 +261,7 @@ export default async function ThreatPage({ params, searchParams }: { params: Par
                   <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border border-white bg-zinc-400 dark:border-zinc-950" aria-hidden />
                   <time dateTime={e.at.toISOString()} className={`block text-xs ${muted}`}>{fmtDateTime(e.at, locale)}</time>
                   {tr(`threat.timelineKind.${e.kind}`)}
+                  {e.note === "unverified" && <span className="text-red-700 dark:text-red-400"> ({tr("threat.unverified")})</span>}
                   {e.sourceId && <span className={muted}> · {sourceName.get(e.sourceId) ?? e.sourceId}</span>}
                 </li>
               ))}

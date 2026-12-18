@@ -40,10 +40,19 @@ describe("scoreConfidence", () => {
   });
 
   it("solo nivel D queda topado en 35", () => {
-    const reports = ["x", "y", "z"].map((p) => r({ tier: "D", publisher: p, sourceName: p }));
-    const res = scoreConfidence(reports, { hasCve: true, isKev: false });
+    const reports = ["x", "y", "z"].map((p) => r({ tier: "D", publisher: p, sourceName: p, claims: { vendorAdvisory: true } }));
+    const res = scoreConfidence(reports, { hasCve: true, isKev: true });
     expect(res.score).toBe(35);
     expect(res.label).toBe("unconfirmed");
+    expect(res.steps.at(-1)?.rule).toBe("only_tier_d");
+  });
+
+  it("varios medios que citan lo mismo suman como una sola fuente", () => {
+    const media = ["bleeping", "thn", "securityweek"].map((p) => r({ tier: "C", publisher: p, sourceName: p }));
+    const onlyMedia = scoreConfidence(media, { hasCve: false, isKev: false });
+    expect(onlyMedia.steps.some((s) => s.rule === "corroboration")).toBe(false);
+    const withVendor = scoreConfidence([r({ publisher: "cisco", sourceName: "Cisco" }), ...media], { hasCve: false, isKev: false });
+    expect(withVendor.steps.find((s) => s.rule === "corroboration")?.delta).toBe(8);
   });
 
   it("penaliza severidades contradictorias", () => {
