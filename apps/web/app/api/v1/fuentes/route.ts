@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 /** GET /api/v1/fuentes: fuentes configuradas, su nivel de confianza y su estado. */
 export async function GET(request: Request) {
-  const { blocked, headers } = apiLimit(request);
+  const { blocked, headers } = await apiLimit(request);
   if (blocked) return blocked;
   const [sources, counts] = await Promise.all([
     prisma.source.findMany({ orderBy: [{ tier: "asc" }, { name: "asc" }] }),

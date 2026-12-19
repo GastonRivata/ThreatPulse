@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertPublicHost, buildMessage, channelConfigSchemas, channelLabel, decryptJson, encryptJson } from "@threatpulse/db";
+import { assertPublicHost, isPrivateIp, buildMessage, channelConfigSchemas, channelLabel, decryptJson, encryptJson } from "@threatpulse/db";
 
 const SECRET = "x".repeat(40);
 
@@ -31,6 +31,13 @@ describe("canales de alerta", () => {
       await expect(assertPublicHost(url, false)).rejects.toThrow(/interna/);
     }
     await expect(assertPublicHost("https://8.8.8.8/x", false)).resolves.toBeUndefined();
+  });
+
+  it("clasifica rangos especiales como internos", () => {
+    for (const ip of ["0.0.0.0", "100.64.1.1", "172.31.255.255", "192.0.0.8", "198.18.0.1", "203.0.113.9", "240.0.0.1", "::ffff:127.0.0.1", "::ffff:7f00:1", "64:ff9b::a00:1", "fd12::1", "fe80::1", "no-es-ip"]) {
+      expect(isPrivateIp(ip), ip).toBe(true);
+    }
+    for (const ip of ["8.8.8.8", "1.1.1.1", "172.32.0.1", "2606:4700:4700::1111"]) expect(isPrivateIp(ip), ip).toBe(false);
   });
 
   it("el mensaje escapa HTML y quita formato que abriría menciones", () => {

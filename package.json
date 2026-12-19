@@ -2,7 +2,9 @@
   "name": "threatpulse",
   "private": true,
   "packageManager": "pnpm@10.12.1",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev --parallel",
@@ -13,8 +15,9 @@
     "db:generate": "pnpm --filter @threatpulse/db generate"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "3.2.7",
     "turbo": "^2.11.17",
-    "typescript": "~5.9.3",
-    "@types/node": "^22.20.8"
+    "typescript": "~5.9.3"
   }
 }

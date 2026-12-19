@@ -10,7 +10,7 @@ const FILTER_KEYS = new Set(Object.keys(filtersSchema.shape).filter((k) => k !==
 
 /** GET /api/v1/amenazas: listado con los mismos filtros que la web y paginación por cursor. */
 export async function GET(request: Request) {
-  const { blocked, headers } = apiLimit(request);
+  const { blocked, headers } = await apiLimit(request);
   if (blocked) return blocked;
   const params = new URL(request.url).searchParams;
 

@@ -2,7 +2,9 @@
 
 Plataforma que agrega, normaliza y prioriza amenazas y vulnerabilidades de ciberseguridad publicadas en la web, indicando siempre **de dónde viene cada dato y qué tan confiable es**.
 
-> Estado: **fase 4 (tiempo real y panel)**. Además de las bases oficiales (CISA KEV, CVE.org, NVD, EPSS, GitHub Advisory Database, OSV), ingiere avisos de fabricantes y CERTs, blogs de investigación, abuse.ch, SANS ISC, Exploit-DB (solo metadatos), medios y señales tempranas, y los correlaciona por CVE, por IoCs y por similitud con revisión manual. El panel (`/panel`) y el listado se actualizan en vivo.
+> Estado: **fase 7 (endurecimiento y publicación)**. Agrega bases oficiales (CISA KEV, CVE.org, NVD, EPSS, GitHub Advisory Database, OSV), avisos de fabricantes y CERTs, blogs de investigación, abuse.ch, SANS ISC, Exploit-DB (solo metadatos), medios y señales tempranas; los correlaciona, explica la confianza y la prioridad, y ofrece panel en vivo, watchlists con alertas, API pública, feeds y resúmenes opcionales con IA.
+
+**Publicar gratis** (Vercel + Neon + GitHub Actions): ver [docs/despliegue.md](docs/despliegue.md).
 
 ## Arranque rápido
 
@@ -16,6 +18,25 @@ docker compose up --build
 - Estado de fuentes: http://localhost:3000/fuentes
 
 En el primer arranque el worker carga los últimos 30 días (`BACKFILL_DAYS`). CISA KEV y OSV aparecen en uno o dos minutos; CVE.org y NVD tardan más y siguen en segundo plano.
+
+## Arquitectura
+
+```
+                 ┌──────────────── fuentes públicas (APIs, CSAF, RSS) ────────────────┐
+                 ▼                                                                     │
+  worker ── fetch → parse (zod) → normalize → correlación/dedup → puntajes → alertas → IA (opcional)
+     │                                     │
+     └──────────── escribe ───────────► PostgreSQL ◄─── lee ─── web (Next.js): UI, API /api/v1, feeds, SSE
+```
+
+- **Worker**: dos modos. `main.ts` corre siempre, con BullMQ/Redis y una cola por fuente (Docker o una VM).
+  `once.ts` hace una pasada y termina (cron de GitHub Actions); corre solo las fuentes vencidas según su intervalo.
+- **Conectores** (`packages/connectors`): cada fuente implementa `SourceConnector` y comparte un cliente HTTP con
+  User-Agent, `robots.txt`, ETag/If-Modified-Since, backoff y límites de tamaño. Una fuente caída no frena a las demás.
+- **Núcleo** (`packages/core`): normalización, CVSS, ecosistemas, consolidación de reportes y las reglas
+  explicables de confianza y prioridad.
+- **Web**: renderiza en el servidor con una CSP estricta por nonce. Los eventos en vivo llegan por SSE o, en serverless,
+  por consulta periódica.
 
 ## Estructura
 
@@ -54,6 +75,28 @@ el criterio "Python + PyPI + explotada + CVSS ≥ 7". Con `E2E_DEV=1` usan el se
 `PW_CHANNEL=chromium` el Chromium de Playwright en lugar de Chrome (o `PW_EXECUTABLE=/ruta/a/chrome` para uno ya
 instalado). El criterio de alertas (`e2e/usuarios.spec.ts`) necesita Mailpit (`docker compose up -d mailpit`);
 si no está corriendo, ese test se saltea.
+
+### CI
+
+`.github/workflows/ci.yml` corre en cada PR y en `main`: tipos, tests unitarios (con cobertura mínima de parsers y
+núcleo), integración contra Postgres y Playwright contra el build de producción, con Mailpit. También prueba el
+tiempo real en modo consulta, como corre en Vercel.
+
+## Seguridad
+
+- **XSS**: todo texto externo se guarda como texto plano y React lo escapa; nada se inserta como HTML.
+  CSP con nonce por pedido y `strict-dynamic`, sin `unsafe-inline` ni `unsafe-eval` en producción; la API y los
+  feeds llevan `default-src 'none'`. Además HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`.
+- **IoCs desactivados**: URLs, dominios e IPs se muestran como `hxxp://ejemplo[.]com` y nunca como enlaces, también en
+  exportaciones, feeds, alertas y resúmenes de IA.
+- **SSRF**: los webhooks de alertas solo aceptan HTTPS, no siguen redirecciones, tienen timeout y rechazan destinos
+  privados, de loopback, link-local (metadata de nubes), CGNAT y reservados, también si el DNS cambia entre el chequeo
+  y la conexión (la IP se valida al conectar). Los conectores solo piden URLs fijas en el código.
+- **Límites**: API y feeds 60 pedidos por minuto por IP más un tope global; login 5 intentos fallidos cada 15 minutos
+  por IP. En Docker se cuentan en memoria; en Vercel, en Postgres (compartido entre instancias).
+- **Secretos** solo en variables de entorno; los de canales de alerta se guardan cifrados (AES-256-GCM).
+- **Exploits y malware**: de Exploit-DB y de los repositorios PoC solo se guardan metadatos y enlace; nunca se descarga
+  ni se sirve código de exploits ni muestras.
 
 ## Búsqueda y filtros
 
@@ -195,11 +238,29 @@ porque suelen repetir lo mismo. Si todas las fuentes son de nivel D, la amenaza 
 
 ## Agregar una fuente
 
-Para un feed RSS/Atom o un proveedor CSAF alcanza con sumar una entrada a `FEEDS` (`feed-sources.ts`) o a `CSAF_PROVIDERS` (`connectors/csaf.ts`). Para otro tipo de fuente:
+Antes de sumar una fuente, revisá sus términos de uso y su `robots.txt`, y preferí su API o su feed al scraping.
 
-1. Crear `packages/connectors/src/connectors/<fuente>.ts` que exporte un `SourceConnector` con sus metadatos (`tier`, `publisher`, `every`, `rateLimit`).
-2. Guardar respuestas reales en `packages/connectors/test/fixtures/` y escribir el test del parser.
-3. Sumarlo al registro en `packages/connectors/src/registry.ts`. El worker lo programa solo.
+**Un feed RSS/Atom o un proveedor CSAF**: alcanza con una entrada en `FEEDS` (`connectors/feed-sources.ts`) o en
+`CSAF_PROVIDERS` (`connectors/csaf.ts`), con su `tier`, `publisher` e intervalo. Sumá un fixture real del feed y
+un caso en `test/feeds.test.ts` o `test/csaf.test.ts`.
+
+**Otro tipo de fuente**:
+
+1. Crear `packages/connectors/src/connectors/<fuente>.ts` que exporte un `SourceConnector`:
+   - `meta`: `id` (minúsculas con guiones), `name`, `homepage`, `termsUrl`, `kind`, `tier` (A oficial, B investigación,
+     C medios, D señales sin verificar), `baseTrust`, `publisher` (dos fuentes del mismo publicador no se cuentan como
+     independientes), `every` (`"1h"`), `rateLimit`, y `apiKeyEnv`/`requiresKey`/`attribution` si corresponde.
+   - `fetch(ctx)`: pide con `ctx.http` (nunca `fetch` directo: así hereda User-Agent, caché, backoff y límites) y
+     devuelve páginas con un cursor para seguir desde ahí en la próxima corrida.
+   - `parse(page)`: valida cada registro con un esquema zod; los inválidos se rechazan de a uno sin frenar el resto.
+   - `normalize(item)`: devuelve el reporte común (identificadores, título, resumen propio en texto plano, fechas,
+     paquetes afectados, IoCs y `claims` como CVSS, KEV, explotación o parche).
+2. Guardar respuestas reales (recortadas) en `packages/connectors/test/fixtures/` y escribir el test del parser.
+   El CI exige cobertura mínima y que los metadatos cumplan las reglas de `test/registry.test.ts`.
+3. Sumarlo al registro en `packages/connectors/src/registry.ts`. El worker lo programa solo, en los dos modos.
+4. Si la fuente necesita clave, agregarla a `.env.example`, a `apps/worker/src/env.ts` y al workflow
+   `.github/workflows/worker.yml`. Si exige atribución, sumarla en `meta.attribution` y en la sección de abajo.
+5. Probarla contra la fuente real: `pnpm --filter @threatpulse/worker run-source <id>`.
 
 ## Atribución
 

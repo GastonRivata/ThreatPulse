@@ -6,7 +6,7 @@ import { siteUrl } from "@/lib/site";
 
 /** /feeds/rss.xml y /feeds/atom.xml: los mismos filtros que el listado (los inválidos se ignoran). */
 export async function publicFeed(request: Request, format: FeedFormat) {
-  const { blocked, headers } = apiLimit(request, "feeds");
+  const { blocked, headers } = await apiLimit(request, "feeds");
   if (blocked) return blocked;
   const { filters } = parseFilters(new URL(request.url).searchParams);
   delete filters.page;
@@ -19,7 +19,7 @@ export async function publicFeed(request: Request, format: FeedFormat) {
 
 /** /feeds/vista/{token}/rss.xml: feed de una vista guardada. El token es secreto y se puede regenerar. */
 export async function viewFeed(request: Request, token: string, file: string) {
-  const { blocked } = apiLimit(request, "feeds");
+  const { blocked } = await apiLimit(request, "feeds");
   if (blocked) return blocked;
   const format: FeedFormat | null = file === "rss.xml" ? "rss" : file === "atom.xml" ? "atom" : null;
   if (!format || !/^[0-9a-f]{64}$/.test(token)) return apiError(404, "not_found", "No existe ese feed.");

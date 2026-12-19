@@ -4,7 +4,8 @@ import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
-import { clientIp, forgiveHit, rateLimit } from "@/lib/rate-limit";
+import { forgiveLimits, hitLimits } from "@/lib/limits";
+import { clientIp } from "@/lib/rate-limit";
 
 class TooManyAttempts extends CredentialsSignin {
   code = "too_many";
@@ -39,15 +40,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       async authorize(raw, request) {
         const ip = clientIp(request.headers);
         // 5 intentos fallidos cada 15 minutos por IP y 30 en total: frena la fuerza bruta.
-        if (!rateLimit(`login:${ip}`, 5, 15 * 60_000).ok || !rateLimit("login:all", 30, 15 * 60_000).ok) throw new TooManyAttempts();
+        const limits = await hitLimits([
+          { key: `login:${ip}`, max: 5, windowMs: 15 * 60_000 },
+          { key: "login:all", max: 30, windowMs: 15 * 60_000 },
+        ]);
+        if (limits.some((l) => !l.ok)) throw new TooManyAttempts();
         const parsed = credentials.safeParse(raw);
         if (!parsed.success) return null;
         const admin = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
         const passwordOk = await verifyPassword(parsed.data.password, process.env.ADMIN_PASSWORD_HASH);
         if (!admin || !sameText(parsed.data.email, admin) || !passwordOk) return null;
         // Un ingreso correcto no cuenta como intento.
-        forgiveHit(`login:${ip}`);
-        forgiveHit("login:all");
+        await forgiveLimits([`login:${ip}`, "login:all"]);
         const user = await prisma.user.upsert({
           where: { email: admin },
           create: { email: admin, lastLoginAt: new Date() },

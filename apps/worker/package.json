@@ -14,7 +14,8 @@
     "job:e2e": "tsx test/e2e-job.ts",
     "dedup": "tsx src/dedup-cli.ts",
     "alerts": "tsx src/alerts-cli.ts",
-    "ai": "tsx src/ai-cli.ts"
+    "ai": "tsx src/ai-cli.ts",
+    "once": "tsx src/once.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

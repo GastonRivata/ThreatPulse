@@ -72,6 +72,12 @@ export async function toLiveEvents(rows: { id: bigint; type: string; payload: un
   return out;
 }
 
+/** Id del último evento (0 si no hay). */
+export async function latestEventId(): Promise<bigint> {
+  const last = await prisma.platformEvent.findFirst({ orderBy: { id: "desc" }, select: { id: true } });
+  return last?.id ?? 0n;
+}
+
 /** Eventos posteriores a un id (reconexión con Last-Event-ID). */
 export async function eventsSince(afterId: bigint, limit = 100): Promise<LiveEvent[]> {
   const rows = await prisma.platformEvent.findMany({ where: { id: { gt: afterId } }, orderBy: { id: "asc" }, take: limit, select: { id: true, type: true, payload: true } });
