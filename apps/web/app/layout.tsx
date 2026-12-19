@@ -69,6 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <footer className="mx-auto max-w-7xl px-4 py-8 text-xs text-zinc-600 dark:text-zinc-400">
             <p>{t("footer.nvd")}</p>
             <p>{t("footer.epss")}</p>
+            <p className="mt-2"><Link href="/desarrolladores" className="underline">{t("footer.api")}</Link></p>
           </footer>
         </NextIntlClientProvider>
       </body>

@@ -13,6 +13,7 @@ import { productLabel } from "@/lib/export";
 import { fmtDate, fmtDateTime, fmtPercent, hostOf, safeHref } from "@/lib/format";
 import { rangesText, readRanges, shortVersion } from "@/lib/ranges";
 import { getThreat, type ThreatDetail } from "@/lib/threat-detail";
+import { aiVisible } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +62,9 @@ export default async function ThreatPage({ params, searchParams }: { params: Par
   const cvss = t.cvss31Score != null ? { v: "3.1", score: t.cvss31Score, vector: t.cvss31Vector } : t.cvss40Score != null ? { v: "4.0", score: t.cvss40Score, vector: t.cvss40Vector } : null;
 
   // Qué hacer ahora: remediaciones de las fuentes + actualizaciones derivadas de versiones corregidas.
-  const remediations = [...t.remediations].sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
+  const showAi = aiVisible();
+  const aiSteps = showAi ? t.remediations.filter((r) => r.origin === "ai") : [];
+  const remediations = t.remediations.filter((r) => r.origin !== "ai").sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
   const hasUpgrade = remediations.some((r) => r.kind === "upgrade");
   const derived = hasUpgrade
     ? []
@@ -124,9 +127,19 @@ export default async function ThreatPage({ params, searchParams }: { params: Par
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0 space-y-6">
+          {showAi && t.aiSummary && (
+            <section className={`${card} border-l-4 border-l-violet-500`} aria-labelledby="ai-summary" data-testid="ai-summary">
+              <h2 id="ai-summary" className={h2}>{tr("threat.aiSummary")}</h2>
+              <p className="text-sm leading-relaxed">{t.aiSummary}</p>
+              <p className={`mt-2 text-xs ${muted}`} data-testid="ai-label">
+                {tr("threat.aiLabel", { model: t.aiModel ?? "Claude", date: fmtDateTime(t.aiGeneratedAt, locale) })}
+              </p>
+            </section>
+          )}
+
           <section className={`${card} border-l-4 border-l-blue-600`} aria-labelledby="what-to-do" data-testid="what-to-do">
             <h2 id="what-to-do" className={h2}>{tr("threat.whatToDo")}</h2>
-            {remediations.length === 0 && derived.length === 0 && !t.kevRequiredAction ? (
+            {remediations.length === 0 && derived.length === 0 && !t.kevRequiredAction && aiSteps.length === 0 ? (
               <p className="text-sm">{tr("threat.whatToDoEmpty")}</p>
             ) : (
               <ol className="list-decimal space-y-2 pl-5 text-sm">
@@ -146,6 +159,17 @@ export default async function ThreatPage({ params, searchParams }: { params: Par
                   </li>
                 ))}
               </ol>
+            )}
+            {aiSteps.length > 0 && (
+              <div className="mt-4 border-t border-zinc-200 pt-3 dark:border-zinc-800" data-testid="ai-steps">
+                <h3 className="text-sm font-medium">{tr("threat.aiSteps")}</h3>
+                <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm">
+                  {aiSteps.map((r, i) => (
+                    <li key={i}><strong>{tr(`threat.remediationKind.${r.kind}`)}:</strong> {r.text}</li>
+                  ))}
+                </ol>
+                <p className={`mt-2 text-xs ${muted}`}>{tr("threat.aiStepsLabel")}</p>
+              </div>
             )}
           </section>
 

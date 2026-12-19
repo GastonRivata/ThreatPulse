@@ -4,6 +4,7 @@ import { Queue, Worker } from "bullmq";
 import { Redis } from "ioredis";
 import { loadEnv } from "./env.js";
 import { dbPublisher, pruneEvents, type EventPublisher } from "./events.js";
+import { aiConfig, summarizePending } from "./ai.js";
 import { evaluateAlerts, sendAlerts } from "./alerts.js";
 import { intervalMs } from "./interval.js";
 import { logger } from "./logger.js";
@@ -48,6 +49,7 @@ async function main() {
   }
 
   await scheduleAlerts();
+  await scheduleAi();
 
   // Recalcula las amenazas marcadas por cambios de EPSS u otras fuentes.
   const rescoreQueue = new Queue("rescore", { connection, defaultJobOptions: { removeOnComplete: 20, removeOnFail: 50 } });
@@ -95,6 +97,20 @@ async function scheduleAlerts() {
       { connection, concurrency: 1 },
     ),
   );
+}
+
+/** Resúmenes con IA cada 10 minutos, solo si hay ANTHROPIC_API_KEY. */
+async function scheduleAi() {
+  const cfg = aiConfig();
+  if (!cfg.enabled) {
+    logger.info("IA desactivada (sin ANTHROPIC_API_KEY o con AI_ENABLED=0)");
+    return;
+  }
+  logger.info({ model: cfg.model, maxPerRun: cfg.maxPerRun, bands: cfg.bands }, "IA activada");
+  const queue = new Queue("ai", { connection, defaultJobOptions: { removeOnComplete: 20, removeOnFail: 50 } });
+  queues.push(queue);
+  await queue.upsertJobScheduler("every-10m", { every: 10 * 60_000 }, { name: "ai" });
+  workers.push(new Worker("ai", () => summarizePending(prisma, logger, cfg), { connection, concurrency: 1, lockDuration: 15 * 60_000 }));
 }
 
 async function shutdown(signal: string) {

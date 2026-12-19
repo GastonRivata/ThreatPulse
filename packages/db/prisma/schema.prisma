@@ -173,6 +173,12 @@ model Threat {
   title              String
   summaryPlain       String?                  @map("summary_plain")
   summaryTechnical   String?                  @map("summary_technical")
+  /// Resumen en español generado con IA (fase 6); se muestra siempre etiquetado como tal.
+  aiSummary          String?                  @map("ai_summary")
+  aiModel            String?                  @map("ai_model")
+  aiGeneratedAt      DateTime?                @map("ai_generated_at")
+  /// Hash de los datos que se le pasaron al modelo: si cambian, se vuelve a generar.
+  aiInputHash        String?                  @map("ai_input_hash")
   severity           Severity                 @default(unknown)
   cvss31Score        Float?                   @map("cvss31_score")
   cvss31Vector       String?                  @map("cvss31_vector")
@@ -227,6 +233,7 @@ model Threat {
   @@index([isKev, cvss31Score])
   @@index([epssScore(sort: Desc)])
   @@index([type, publishedAt(sort: Desc)])
+  @@index([updatedAt(sort: Desc), id])
   @@index([searchVector], map: "threat_search_vector_idx", type: Gin)
   @@index([title(ops: raw("gin_trgm_ops"))], map: "threat_title_trgm_idx", type: Gin)
   @@map("threat")
@@ -477,6 +484,8 @@ model SavedView {
   userId    String   @map("user_id") @db.Uuid
   name      String
   query     String
+  /// Token secreto del feed RSS/Atom de la vista (los lectores de feeds no inician sesión).
+  feedToken String   @unique @default(dbgenerated("replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')")) @map("feed_token")
   createdAt DateTime @default(now()) @map("created_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
