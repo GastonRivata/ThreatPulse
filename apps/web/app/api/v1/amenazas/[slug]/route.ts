@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 /** GET /api/v1/amenazas/{id}: ficha completa. Si la amenaza se unificó con otra, redirige a la vigente. */
 export async function GET(request: Request, ctx: { params: Promise<{ slug: string }> }) {
-  const { blocked, headers } = apiLimit(request);
+  const { blocked, headers } = await apiLimit(request);
   if (blocked) return blocked;
   const { slug } = await ctx.params;
   if (!/^[a-z0-9][a-z0-9._-]{0,150}$/i.test(slug)) return apiError(404, "not_found", "No existe esa amenaza.", headers);

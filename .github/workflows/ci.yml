@@ -1,0 +1,77 @@
+# Integración continua: tipos, tests unitarios, de integración (Postgres real) y de punta a punta (Playwright).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  TEST_DATABASE_URL: postgresql://threatpulse:threatpulse@localhost:5432/threatpulse_test
+  # prisma generate y next build no se conectan; las migraciones usan la base de test.
+  DATABASE_URL: postgresql://threatpulse:threatpulse@localhost:5432/threatpulse_test
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: threatpulse
+          POSTGRES_PASSWORD: threatpulse
+          POSTGRES_DB: threatpulse_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U threatpulse" --health-interval 5s --health-timeout 5s --health-retries 10
+      mailpit:
+        image: axllent/mailpit:v1.27
+        ports: ["1025:1025", "8025:8025"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build de paquetes
+        run: pnpm turbo run build --filter=@threatpulse/core --filter=@threatpulse/db --filter=@threatpulse/connectors
+      - name: Migraciones
+        run: pnpm --filter @threatpulse/db migrate:deploy
+      - name: Tipos
+        run: pnpm turbo run typecheck
+      - name: Tests unitarios y de integración
+        run: pnpm turbo run test --concurrency=1
+      - name: Navegador para Playwright
+        run: pnpm --filter @threatpulse/web exec playwright install --with-deps chromium
+      - name: Tests de punta a punta
+        working-directory: apps/web
+        env:
+          CI: "1"
+          PW_CHANNEL: chromium
+        run: pnpm exec playwright test --trace retain-on-failure
+      - name: Tiempo real en modo consulta (como en Vercel)
+        working-directory: apps/web
+        env:
+          CI: "1"
+          PW_CHANNEL: chromium
+          LIVE_MODE: poll
+          LIVE_POLL_SECONDS: "15"
+        run: pnpm exec playwright test e2e/tiempo-real.spec.ts -g "forzar un job" --trace retain-on-failure
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: apps/web/test-results
+          retention-days: 7

@@ -1,6 +1,9 @@
 import { createHmac } from "node:crypto";
 import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
+import { lookup as dnsLookup, type LookupAddress } from "node:dns";
+import { request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
+import { BlockList, isIP, type LookupFunction } from "node:net";
 import nodemailer from "nodemailer";
 import { z } from "zod";
 
@@ -80,29 +83,84 @@ export function buildMessage(ruleName: string, items: AlertItem[], siteUrl: stri
 
 // ---------- SSRF ----------
 
-function isPrivateIp(ip: string): boolean {
-  if (isIP(ip) === 4) {
-    const [a, b] = ip.split(".").map(Number) as [number, number];
-    return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
-  }
-  const v = ip.toLowerCase();
-  if (v.startsWith("::ffff:")) return isPrivateIp(v.slice(7));
-  return v === "::1" || v === "::" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe80") || v.startsWith("ff");
+// Rangos que no son Internet pública: privados, loopback, link-local (metadata de nubes), CGNAT,
+// documentación, benchmarking, multicast/reservados y sus equivalentes IPv6 (incluye NAT64 y 6to4).
+// BlockList ya compara las IPv6 mapeadas (::ffff:a.b.c.d o ::ffff:7f00:1) contra las reglas IPv4.
+const blocked = new BlockList();
+for (const [net, prefix] of [
+  ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12],
+  ["192.0.0.0", 24], ["192.0.2.0", 24], ["192.88.99.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15],
+  ["198.51.100.0", 24], ["203.0.113.0", 24], ["224.0.0.0", 3],
+] as const) blocked.addSubnet(net, prefix, "ipv4");
+for (const [net, prefix] of [
+  ["::", 127], ["64:ff9b::", 96], ["64:ff9b:1::", 48], ["100::", 64], ["2001::", 32],
+  ["2001:db8::", 32], ["2002::", 16], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8],
+] as const) blocked.addSubnet(net, prefix, "ipv6");
+
+export function isPrivateIp(ip: string): boolean {
+  const v = ip.toLowerCase().replace(/^\[|\]$/g, "");
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(v);
+  if (mapped) return isPrivateIp(mapped[1]!);
+  const family = isIP(v);
+  if (family === 4) return blocked.check(v, "ipv4");
+  if (family === 6) return blocked.check(v, "ipv6");
+  return true; // lo que no es una IP válida no se usa como destino
 }
 
+const allowPrivateDefault = () => process.env.ALERTS_ALLOW_PRIVATE_WEBHOOKS === "1";
+
 /** Rechaza destinos que resuelven a direcciones internas (salvo que se permita para pruebas locales). */
-export async function assertPublicHost(url: string, allowPrivate = process.env.ALERTS_ALLOW_PRIVATE_WEBHOOKS === "1"): Promise<void> {
+export async function assertPublicHost(url: string, allowPrivate = allowPrivateDefault()): Promise<void> {
   if (allowPrivate) return;
   const host = new URL(url).hostname.replace(/^\[|\]$/g, "");
   const addrs = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
   if (!addrs.length || addrs.some((a) => isPrivateIp(a.address))) throw new Error(`El destino ${host} resuelve a una dirección interna`);
 }
 
+/**
+ * Resolución DNS que vuelve a validar las direcciones en el momento de conectar. Sin esto, un dominio
+ * podría resolver a una IP pública en el chequeo y a una interna al conectar (DNS rebinding).
+ */
+function guardedLookup(allowPrivate: boolean): LookupFunction {
+  return (hostname, options, callback) => {
+    dnsLookup(hostname, { ...options, all: true }, (err, addresses) => {
+      if (err) return callback(err, "", 0);
+      const list = addresses as unknown as LookupAddress[];
+      if (!allowPrivate && (!list.length || list.some((a) => isPrivateIp(a.address)))) {
+        return callback(Object.assign(new Error(`El destino ${hostname} resuelve a una dirección interna`), { code: "EPRIVATE" }), "", 0);
+      }
+      if ((options as { all?: boolean }).all) return (callback as unknown as (e: null, a: LookupAddress[]) => void)(null, list);
+      callback(null, list[0]!.address, list[0]!.family);
+    });
+  };
+}
+
+/** POST sin seguir redirecciones, con timeout de 10 s y la IP validada al conectar. */
 async function post(url: string, body: string, headers: Record<string, string>): Promise<void> {
-  await assertPublicHost(url);
-  const res = await fetch(url, { method: "POST", body, headers: { "user-agent": "ThreatPulse-alerts", ...headers }, redirect: "manual", signal: AbortSignal.timeout(10_000) });
-  if (res.status < 200 || res.status >= 300) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
-  await res.body?.cancel();
+  const allowPrivate = allowPrivateDefault();
+  await assertPublicHost(url, allowPrivate);
+  const u = new URL(url);
+  if (u.protocol !== "https:" && !(allowPrivate && u.protocol === "http:")) throw new Error("Solo se permiten destinos HTTPS");
+  const request = u.protocol === "https:" ? httpsRequest : httpRequest;
+  const status = await new Promise<number>((resolve, reject) => {
+    const req = request(
+      u,
+      {
+        method: "POST",
+        headers: { "user-agent": "ThreatPulse-alerts", "content-length": Buffer.byteLength(body), ...headers },
+        lookup: guardedLookup(allowPrivate),
+        timeout: 10_000,
+      },
+      (res) => {
+        res.resume(); // la respuesta no se usa
+        resolve(res.statusCode ?? 0);
+      },
+    );
+    req.on("timeout", () => req.destroy(new Error("Tiempo de espera agotado")));
+    req.on("error", reject);
+    req.end(body);
+  });
+  if (status < 200 || status >= 300) throw Object.assign(new Error(`HTTP ${status}`), { status });
 }
 
 let transport: nodemailer.Transporter | null = null;

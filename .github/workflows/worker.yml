@@ -1,0 +1,66 @@
+# Worker programado: aplica migraciones pendientes y hace una pasada (fuentes vencidas, puntajes,
+# alertas e IA). Reemplaza al worker siempre encendido cuando la web vive en Vercel y la base en Neon.
+#
+# Cada 2 horas entra en los minutos gratis de un repositorio privado (unos 2.000 por mes).
+# Con el repositorio público los minutos no tienen límite y se puede pasar a cada hora: "7 * * * *".
+name: Worker
+
+on:
+  schedule:
+    - cron: "7 */2 * * *"
+  workflow_dispatch:
+  # Al mergear migraciones nuevas, se aplican enseguida.
+  push:
+    branches: [main]
+    paths: ["packages/db/prisma/migrations/**"]
+
+permissions:
+  contents: read
+
+# Nunca dos pasadas a la vez.
+concurrency:
+  group: worker
+  cancel-in-progress: false
+
+jobs:
+  pass:
+    # No corre en forks ni sin la base configurada.
+    if: github.repository_owner == 'GastonRivata'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      NODE_ENV: production
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      CONTACT_URL: ${{ vars.CONTACT_URL }}
+      SOURCES_DISABLED: ${{ vars.SOURCES_DISABLED }}
+      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+      ABUSECH_AUTH_KEY: ${{ secrets.ABUSECH_AUTH_KEY }}
+      # El token propio del workflow alcanza para leer GitHub Advisories y buscar PoCs.
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      AI_MODEL: ${{ vars.AI_MODEL }}
+      # Debe ser el mismo AUTH_SECRET de la web: con él se descifran los canales de alerta.
+      AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+      SMTP_URL: ${{ secrets.SMTP_URL }}
+      MAIL_FROM: ${{ vars.MAIL_FROM }}
+      ONCE_BUDGET_MIN: "40"
+      LOG_LEVEL: warn
+    steps:
+      - name: Verificar configuración
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "::error::Falta el secret DATABASE_URL (conexión directa de Neon)"; exit 1; fi
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "@threatpulse/worker..."
+      - name: Build de paquetes
+        run: pnpm --filter "@threatpulse/worker^..." run build
+      - name: Migraciones
+        run: pnpm --filter @threatpulse/db migrate:deploy
+      - name: Pasada del worker
+        if: github.event_name != 'push'
+        run: pnpm --filter @threatpulse/worker once

@@ -9,25 +9,32 @@ import { PriorityBadge, SeverityBadge, Tag } from "@/components/badges";
 
 type Status = "connecting" | "live" | "offline";
 
-/** Conexión SSE a /api/eventos. El navegador reconecta solo y manda Last-Event-ID. */
+/**
+ * Eventos en vivo. Según data-live-mode del <body>:
+ * - "sse": conexión SSE a /api/eventos; el navegador reconecta solo y manda Last-Event-ID.
+ * - "poll": consulta /api/eventos?after=<id> cada data-live-poll segundos, solo con la pestaña visible.
+ */
 function useLiveEvents(onEvent: (e: LiveEvent) => void): Status {
   const [status, setStatus] = useState<Status>("connecting");
   const handler = useRef(onEvent);
   handler.current = onEvent;
 
   useEffect(() => {
+    const seen = new Set<string>();
+    const deliver = (e: LiveEvent) => {
+      if (seen.has(e.id)) return;
+      seen.add(e.id);
+      handler.current(e);
+    };
+    if (document.body.dataset.liveMode === "poll") return startPolling(deliver, setStatus, Number(document.body.dataset.livePoll) || 120);
     if (typeof EventSource === "undefined") {
       setStatus("offline");
       return;
     }
-    const seen = new Set<string>();
     const es = new EventSource("/api/eventos");
     const receive = (msg: MessageEvent<string>) => {
       try {
-        const e = JSON.parse(msg.data) as LiveEvent;
-        if (seen.has(e.id)) return;
-        seen.add(e.id);
-        handler.current(e);
+        deliver(JSON.parse(msg.data) as LiveEvent);
       } catch {
         /* mensaje inválido: se ignora */
       }
@@ -40,6 +47,43 @@ function useLiveEvents(onEvent: (e: LiveEvent) => void): Status {
   }, []);
 
   return status;
+}
+
+function startPolling(deliver: (e: LiveEvent) => void, setStatus: (s: Status) => void, everyS: number): () => void {
+  let lastId = "";
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let stopped = false;
+  let inFlight = false;
+  const schedule = () => {
+    if (timer) clearTimeout(timer);
+    timer = stopped || document.visibilityState !== "visible" ? null : setTimeout(tick, everyS * 1000);
+  };
+  const tick = async () => {
+    if (inFlight || stopped) return;
+    inFlight = true;
+    try {
+      const res = await fetch(`/api/eventos?after=${encodeURIComponent(lastId)}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(String(res.status));
+      const body = (await res.json()) as { lastId: string; events: LiveEvent[] };
+      if (lastId !== "") for (const e of body.events) if (e.kind === "threat" || e.kind === "source") deliver(e);
+      lastId = body.lastId;
+      setStatus("live");
+    } catch {
+      setStatus("offline");
+    } finally {
+      inFlight = false;
+      schedule();
+    }
+  };
+  // Al volver a la pestaña consulta enseguida; oculta, no consulta.
+  const onVisibility = () => (document.visibilityState === "visible" ? void tick() : schedule());
+  document.addEventListener("visibilitychange", onVisibility);
+  void tick();
+  return () => {
+    stopped = true;
+    if (timer) clearTimeout(timer);
+    document.removeEventListener("visibilitychange", onVisibility);
+  };
 }
 
 export function LiveStatus({ status }: { status: Status }) {

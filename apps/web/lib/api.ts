@@ -1,6 +1,7 @@
 import "server-only";
 import { defang } from "@threatpulse/core";
-import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { hitLimits } from "@/lib/limits";
+import { clientIp, type RateLimitResult } from "@/lib/rate-limit";
 import { aiVisible } from "@/lib/site";
 import type { ThreatDetail } from "@/lib/threat-detail";
 import type { ThreatListItem } from "@/lib/threats";
@@ -20,10 +21,12 @@ const baseHeaders = {
 };
 
 /** Aplica el límite por IP. Devuelve la respuesta 429 o los headers para sumar a la respuesta. */
-export function apiLimit(request: Request, bucket = "api"): { blocked: Response | null; headers: Record<string, string> } {
-  const perIp = rateLimit(`${bucket}:${clientIp(request.headers)}`, API_RATE_LIMIT, API_RATE_WINDOW_MS);
+export async function apiLimit(request: Request, bucket = "api"): Promise<{ blocked: Response | null; headers: Record<string, string> }> {
   // Tope global por si las IPs no son confiables (sin proxy delante): 20 veces el límite por IP.
-  const global = rateLimit(`${bucket}:*`, API_RATE_LIMIT * 20, API_RATE_WINDOW_MS);
+  const [perIp, global] = (await hitLimits([
+    { key: `${bucket}:${clientIp(request.headers)}`, max: API_RATE_LIMIT, windowMs: API_RATE_WINDOW_MS },
+    { key: `${bucket}:*`, max: API_RATE_LIMIT * 20, windowMs: API_RATE_WINDOW_MS },
+  ])) as [RateLimitResult, RateLimitResult];
   const r = global.ok ? perIp : { ...global, remaining: 0 };
   const headers = {
     ...baseHeaders,

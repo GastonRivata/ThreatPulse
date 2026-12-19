@@ -629,3 +629,13 @@ model WorkerCursor {
 
   @@map("worker_cursor")
 }
+
+/// Contadores de límite de pedidos compartidos entre instancias de la web (por ejemplo en Vercel).
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime @map("reset_at")
+
+  @@index([resetAt])
+  @@map("rate_limit")
+}
