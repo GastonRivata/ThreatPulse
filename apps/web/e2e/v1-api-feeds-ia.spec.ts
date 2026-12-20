@@ -19,7 +19,10 @@ const runAi = async (env: Record<string, string | undefined>) => {
     encoding: "utf8",
     timeout: 120_000,
   });
-  return JSON.parse(stdout.trim().split("\n").at(-1)!);
+  // Los logs de pino se escriben en paralelo y pueden salir después del resultado: se busca la línea del resultado.
+  const line = stdout.trim().split("\n").reverse().find((l) => l.startsWith('{"enabled"'));
+  if (!line) throw new Error(`Sin resultado de la IA en la salida:\n${stdout}`);
+  return JSON.parse(line);
 };
 
 /** Cada test usa su propia IP (la que agrega el proxy, la última de X-Forwarded-For) para no compartir el límite. */
