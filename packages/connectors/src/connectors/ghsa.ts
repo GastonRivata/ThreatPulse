@@ -75,7 +75,8 @@ export const ghsaConnector: SourceConnector<unknown[], GhsaItem> = {
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     };
     const cursor = { ...(ctx.cursor ?? {}) } as Record<string, string>;
-    const backfillFrom = new Date(ctx.now.getTime() - ctx.backfillDays * 86_400_000).toISOString();
+    // La sintaxis de fechas de búsqueda de GitHub no acepta milisegundos: con ellos responde 422.
+    const backfillFrom = new Date(ctx.now.getTime() - ctx.backfillDays * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
 
     for (const type of TYPES) {
       const since = ctx.mode === "incremental" && cursor[type] ? cursor[type]! : backfillFrom;
