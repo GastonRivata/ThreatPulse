@@ -43,5 +43,7 @@ describe("GitHub Advisory Database", () => {
     expect(pages[1]?.cursor).toMatchObject({ reviewed: "2026-12-10T00:06:51Z" });
     expect(calls[0]?.headers.authorization).toBe("Bearer t0k");
     expect(calls[0]?.url).toContain("sort=updated&direction=asc");
+    // Fecha sin milisegundos: GitHub responde 422 si los lleva.
+    expect(decodeURIComponent(calls[0]!.url)).toMatch(/modified=>=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
   });
 });
